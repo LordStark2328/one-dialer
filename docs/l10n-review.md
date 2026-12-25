@@ -146,6 +146,21 @@ Contributed by C.caillat (cedriccaillat-jpg, issue #282, December 2026) for One 
 | Retranslated because the English changed: `incomingFootnote`, `systemFlashSubtitle`, `hideContactNumbersSubtitle`, `vibrateAnswerEnd`, `autoAnswer*`, `speakerDefaultSubtitle`, `displaySizeApp`, `displaySizeNavBar`, `splashIconSubtitle`, `navBarGlassSubtitle`, `answerButtonsSubtitle`, `incomingCallsSubtitle`, `answerEndCallsSubtitle`, `sectionBlocking`, `backUpRestoreSubtitle`, `restoreBackupSubtitle`, `backupFootnote`, `vipRingSubtitle`, `vipDndHint`, `quickCallingSubtitle`, `keypadSettingsSubtitle`, `blocklistSubtitle`, `allowlistSubtitle` | Short one-line rewrites; the Settings summaries were shortened to fit one line. `backupFootnote` must stay accurate. |
 | `quick_replies` (`values-fr`) | Android's own French quick responses (AOSP Telecomm), not the contributor's. |
 
+## Ukrainian
+
+Written for One Dialer's `app_uk.arb`, `values-uk/strings.xml` and One Recorder's `values-uk/strings.xml` in December 2026, machine-assisted. The website has no Ukrainian yet. Check in this order:
+
+| Key | Why |
+| --- | --- |
+| `setupDisclosure`, `reportLagMessage`, `supportIntro` | Google Play prominent disclosure, what a lag report sends, and what Support says about data: must match the privacy policy and Android's Ukrainian permission names (Телефон, Журнали викликів, Контакти, Сповіщення). |
+| One Recorder: `consent_*`, `setup_consent` | Legal wording about recording consent. |
+| One Recorder: `setup_*`, `pair_*`, `hide_dev*`, `auto_pair_detail`, `stopped_*` | Name Android's Developer options rows (Параметри розробника, Налагодження через Wi-Fi, Номер складання, Підключити пристрій за допомогою коду, Завжди дозволяти в цій мережі, Дозволити обмежені налаштування) and ColorOS's switches: check them against a phone in Ukrainian. |
+| `hold`, `onHold`, `mute`, `setAsDefault`, `keepUsing`, `discard`, `addToExistingContact` | Kept short for their buttons: Утримати, Утримується, Без звуку, Зробити основним, Залишити цю, Не зберігати, Додати до наявного. |
+| `logRangFor` | "Пропущений (лунав 29 с)". |
+| `callBackgroundAurora`, `callBackgroundBloom`, `callBackgroundHaze`, `buttonTint*`, `colour*` | Names of looks and colours: Сяйво, Цвітіння, Серпанок. |
+| Keypad letters (`keyLetters` in `lib/features/keypad/t9.dart`) | 2 АБВГҐ, 3 ДЕЄЖЗ, 4 ИІЇЙКЛ, 5 МНОП, 6 РСТУ, 7 ФХЦЧ, 8 ШЩ, 9 ЬЮЯ. Check key 4 with Show ABC on keypad on. |
+| Plurals (`deleteCallsTitle`, `contactsCount`, `missed_calls`...) | one/few/many/other, like Russian. |
+
 ## Arabic (website)
 
 `site/i18n/ar.ts`, Modern Standard Arabic, written to the app terms of the contributed `app_ar.arb` (issue #263), not yet checked by a native speaker. The site reads right to left in Arabic. Check in this order:

@@ -67,9 +67,9 @@ const _keys = {
 /// Dialer's SmartDial maps do, so "Иван", "José" and "محمد" are found whatever the app's language.
 final _foreignKeys = () {
   const groups = {
-    '2': 'àáâãäåāăąæçćĉċč' 'абвг' 'بتثة',
-    '3': 'ďđèéêëēĕėęě' 'деёжз' 'اأإآءؤئى',
-    '4': 'ĝğġģĥħìíîïĩīĭįıİ' 'ийкл' 'سشصض',
+    '2': 'àáâãäåāăąæçćĉċč' 'абвгґ' 'بتثة',
+    '3': 'ďđèéêëēĕėęě' 'деёєжз' 'اأإآءؤئى',
+    '4': 'ĝğġģĥħìíîïĩīĭįıİ' 'иіїйкл' 'سشصض',
     '5': 'ĵķĺļľŀł' 'мноп' 'دذرز',
     '6': 'ñńņňŉòóôõöøōŏőœ' 'рсту' 'جحخ',
     '7': 'ŕŗřśŝşšßș' 'фхцч' 'نهوي',
@@ -85,6 +85,7 @@ final _foreignKeys = () {
 // Arabic letters are kept apart by zero-width non-joiners, so a key shows letters, not a word.
 const _localKeys = {
   'ru': {'2': 'АБВГ', '3': 'ДЕЖЗ', '4': 'ИЙКЛ', '5': 'МНОП', '6': 'РСТУ', '7': 'ФХЦЧ', '8': 'ШЩЪЫ', '9': 'ЬЭЮЯ'},
+  'uk': {'2': 'АБВГҐ', '3': 'ДЕЄЖЗ', '4': 'ИІЇЙКЛ', '5': 'МНОП', '6': 'РСТУ', '7': 'ФХЦЧ', '8': 'ШЩ', '9': 'ЬЮЯ'},
   'ar': {
     '2': 'ب\u200Cت\u200Cث',
     '3': 'ا\u200Cء',
@@ -100,7 +101,7 @@ const _localKeys = {
 /// Whether the keys print the language's own letters (and so offer Settings › Show ABC on keypad).
 bool hasLocalKeyLetters(String localeName) => _localKeys.containsKey(localeName);
 
-/// A key's printed letters: [latin], or in Russian and Arabic the language's own, after [latin]
+/// A key's printed letters: [latin], or in Russian, Ukrainian and Arabic the language's own, after [latin]
 /// only when [showLatin] (Settings › Language › Show ABC on keypad; one line, so the key keeps its height).
 String keyLetters(String digit, String latin, String localeName, {bool showLatin = false}) =>
     switch (_localKeys[localeName]?[digit]) {

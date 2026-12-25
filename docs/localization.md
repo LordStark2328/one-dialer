@@ -2,12 +2,12 @@
 
 > **Translators:** you don't need this page. Follow [TRANSLATING.md](../TRANSLATING.md) instead. This page is for developers.
 
-One Dialer and One Recorder ship in English, Italian, Russian, Spanish, Turkish, German, Arabic and French. The Flutter UI uses Flutter's gen-l10n; the Kotlin layer's notification text uses Android string resources.
+One Dialer and One Recorder ship in English, Italian, Russian, Spanish, Turkish, German, Arabic, French and Ukrainian. The Flutter UI uses Flutter's gen-l10n; the Kotlin layer's notification text uses Android string resources.
 
 | What | Where |
 | --- | --- |
 | UI text (template) | `lib/l10n/app_en.arb` |
-| UI text, other languages | `lib/l10n/app_xx.arb` (`it`, `ru`, `es`, `tr`, `de`, `ar`, `fr`) |
+| UI text, other languages | `lib/l10n/app_xx.arb` (`it`, `ru`, `es`, `tr`, `de`, `ar`, `fr`, `uk`) |
 | Generated classes | `lib/l10n/app_localizations*.dart` (`flutter gen-l10n`, also run by `flutter pub get`/`build`) |
 | Access in widgets | `context.l10n.key` (`lib/l10n/l10n.dart`) |
 | Notifications, channels, call announcement, default quick replies | `android/app/src/main/res/values/strings.xml`, `values-xx/strings.xml` |
@@ -15,7 +15,7 @@ One Dialer and One Recorder ship in English, Italian, Russian, Spanish, Turkish,
 | One Recorder (all its text) | `companion/app/src/main/res/values*/strings.xml`, its own `res/xml/locales_config.xml` |
 | Layout check in every language | `test/l10n_layout_test.dart` (real Roboto font; `--dart-define=L10N_PREVIEWS=true` writes `build/l10n-previews/<locale>/`) |
 
-Keys are camelCase by meaning (`deleteCallsTitle`, `callTypeMissed`). Counts are ICU plurals, names and numbers are placeholders. Russian uses `one`/`few`/`many`/`other`; Flutter puts `=1` and `one` in the same slot, so a Russian message has no `=1` (its `one` covers 1, 21, 31...). Arabic adds `two`, `few` (3–10) and `many` (11–99). French counts 0 as singular, but its messages keep the English `=1` branch, which writes out "1". Turkish nouns stay singular after a number. Contact names, phone numbers, brand names (One Dialer, WhatsApp, Google Play) and internal ids (call states, audio routes, `call-N`) are never translated. Release notes (`lib/core/config/changelog.dart`) stay English.
+Keys are camelCase by meaning (`deleteCallsTitle`, `callTypeMissed`). Counts are ICU plurals, names and numbers are placeholders. Russian uses `one`/`few`/`many`/`other`; Flutter puts `=1` and `one` in the same slot, so a Russian message has no `=1` (its `one` covers 1, 21, 31...). Ukrainian works the same way. Arabic adds `two`, `few` (3–10) and `many` (11–99). French counts 0 as singular, but its messages keep the English `=1` branch, which writes out "1". Turkish nouns stay singular after a number. Contact names, phone numbers, brand names (One Dialer, WhatsApp, Google Play) and internal ids (call states, audio routes, `call-N`) are never translated. Release notes (`lib/core/config/changelog.dart`) stay English.
 
 Code without a `BuildContext` takes an `AppLocalizations` argument from its caller (`dayLabel(l10n, ...)`, `callerName(l10n, call)`, `labelDisplay(l10n, label)`), never a global lookup. Dates and times go through `intl`'s `DateFormat` with `l10n.localeName`.
 
@@ -51,7 +51,7 @@ The app keeps its left-to-right layout in every language, Arabic too: `DesignWid
 
 ## Keypad letters and T9
 
-As AOSP Dialer's SmartDial maps do, T9 search (`lib/features/keypad/t9.dart`) folds accented Latin letters to their base key (é → 3, ñ → 6, ş → 7, ı and İ → 4, ß → 7) and always searches Cyrillic names on the Russian phone layout (2 АБВГ, 3 ДЕЁЖЗ, 4 ИЙКЛ, 5 МНОП, 6 РСТУ, 7 ФХЦЧ, 8 ШЩЪЫ, 9 ЬЭЮЯ), whatever the app's language. In Russian, the keypad and the in-call dial pad print the Cyrillic letters after the Latin ones on one line (`keyLetters`), as Google's and Samsung's dialers do, so the keys keep their height.
+As AOSP Dialer's SmartDial maps do, T9 search (`lib/features/keypad/t9.dart`) folds accented Latin letters to their base key (é → 3, ñ → 6, ş → 7, ı and İ → 4, ß → 7) and always searches Cyrillic names on the Russian phone layout (2 АБВГ, 3 ДЕЁЖЗ, 4 ИЙКЛ, 5 МНОП, 6 РСТУ, 7 ФХЦЧ, 8 ШЩЪЫ, 9 ЬЭЮЯ), whatever the app's language. In Russian, the keypad and the in-call dial pad print the Cyrillic letters after the Latin ones on one line (`keyLetters`), as Google's and Samsung's dialers do, so the keys keep their height. Ukrainian does the same with its own letters (2 АБВГҐ, 3 ДЕЄЖЗ, 4 ИІЇЙКЛ, 8 ШЩ, 9 ЬЮЯ), and ґ, є, і and ї are searched whatever the app's language.
 
 Arabic names search on the Arabic phone layout of ETSI ES 202 130 (table 65): 2 ب ت ث ة، 3 ا أ إ آ ء ؤ ئ ى، 4 س ش ص ض، 5 د ذ ر ز، 6 ج ح خ، 7 ن ه و ي، 8 ف ق ك ل م، 9 ط ظ ع غ, ignoring vowel marks and the tatweel. In Arabic the keys print those letters (Latin too with Show ABC on keypad), kept apart by zero-width non-joiners so they don't join into a word. The contacts index gives Arabic names their own letters after A–Z, with hamza and alef forms under ا.
 
@@ -64,6 +64,7 @@ Each follows its language's AOSP Dialer and Contacts terms, shortened where a ro
 - **Russian:** Вызовы, Контакты, Клавиатура, Избранное, Пропущенный вызов, Ответить, Отклонить, Завершить, Без звука, Удержать, Динамик, Голосовая почта, Быстрый набор. Formal *вы*.
 - **Arabic:** المكالمات، جهات الاتصال، لوحة الأرقام، المفضلة، مكالمة فائتة، رد، رفض، إنهاء، كتم الصوت، تعليق، مكبر الصوت، البريد الصوتي، الاتصال السريع، حظر، الخزنة الخاصة. Modern Standard Arabic, from the contributor's translation (issue #263).
 - **French:** Appels, Contacts, Clavier, Favoris, Appel manqué, Répondre, Refuser, Raccrocher (notification), Terminer l'appel, Muet, En attente, Haut-parleur, Messagerie vocale, Numérotation rapide, Bloquer, Liste noire / Liste blanche, Coffre privé. Formal *vous*, "app" for application; from the contributor's translation (issue #282), whose short labels match AOSP's French.
+- **Ukrainian:** Виклики, Контакти, Клавіатура, Вибране, Пропущений виклик, Відповісти, Відхилити, Завершити, Без звуку, Утримати, Динамік, Голосова пошта, Швидкий набір, Чорний список / Білий список, Приватний сейф. Formal *ви*, "додаток" for app and "за умовчанням" for default, as Android's Ukrainian; the apostrophe is ’ (U+2019).
 - **Turkish:** Aramalar, Kişiler, Tuş takımı, Favoriler, Cevapsız arama, Yanıtla, Reddet, Kapat, Aramayı bitir, Sessiz, Beklet, Hoparlör, Sesli mesaj, Hızlı arama. Formal imperative (*-in*); placeholders are kept free of suffixes ("Kaldır: {item}").
 
 ## Italian glossary

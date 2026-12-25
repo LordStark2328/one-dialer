@@ -74,11 +74,27 @@ void main() {
     expect(keyLetters('2', 'ABC', 'ru', showLatin: true), 'ABC АБВГ');
     expect(keyLetters('2', 'ABC', 'en', showLatin: true), 'ABC');
   });
+  test('Ukrainian keys print the Ukrainian letters, and Latin only when asked', () {
+    expect(keyLetters('4', 'GHI', 'uk'), 'ИІЇЙКЛ');
+    expect(keyLetters('4', 'GHI', 'uk', showLatin: true), 'GHI ИІЇЙКЛ');
+    expect(keyLetters('8', 'TUV', 'uk'), 'ШЩ');
+    expect(hasLocalKeyLetters('uk'), isTrue);
+  });
   test('Arabic keys print Arabic letters, and Latin only when asked', () {
     expect(keyLetters('4', 'GHI', 'ar'), 'س\u200Cش\u200Cص\u200Cض');
     expect(keyLetters('4', 'GHI', 'ar', showLatin: true), 'GHI س\u200Cش\u200Cص\u200Cض');
     expect(hasLocalKeyLetters('ar'), isTrue);
     expect(hasLocalKeyLetters('de'), isFalse);
+  });
+  test('Ukrainian names match, with their own letters ґ, є, і and ї', () {
+    const ihor = T9Entry(name: 'Ігор', numbers: ['0300 1234567']); // і г о р → 4 2 5 6
+    const yevhen = T9Entry(name: 'Євген', numbers: ['0300 1234568']); // є в г е н → 3 2 2 3 5
+    const yizhak = T9Entry(name: 'Їжак Ґалаґан', numbers: ['0300 1234569']); // ї ж а к → 4 3 2 4, ґ а л → 2 2 4
+    final people = [ihor, yevhen, yizhak];
+    expect(t9Search('4256', people).single.entry, ihor);
+    expect(t9Search('32235', people).single.entry, yevhen);
+    expect(t9Search('4324', people).single.entry, yizhak);
+    expect(t9Search('224', people).single.entry, yizhak);
   });
   test('Arabic names match on the ETSI keypad, ignoring vowel marks and hamza forms', () {
     const muhammad = T9Entry(name: 'محمد', numbers: ['0300 1234567']); // م ح م د → 8 6 8 5

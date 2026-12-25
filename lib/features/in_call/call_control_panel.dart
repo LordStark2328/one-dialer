@@ -746,7 +746,9 @@ class _CallControlPanelState extends State<CallControlPanel> with TickerProvider
                                 style: TextStyle(
                                   fontSize: 10,
                                   // Two alphabets need the room the spacing takes.
-                                  letterSpacing: context.l10n.localeName == 'ru' && showLatin ? 0.5 : 1.5,
+                                  letterSpacing: showLatin && const {'ru', 'uk'}.contains(context.l10n.localeName)
+                                      ? 0.5
+                                      : 1.5,
                                   height: 1.2,
                                   fontWeight: FontWeight.w600,
                                   color: Colors.white60,

@@ -9,4 +9,5 @@
     <locale android:name="de" />
     <locale android:name="ar" />
     <locale android:name="fr" />
+    <locale android:name="uk" />
 </locale-config>

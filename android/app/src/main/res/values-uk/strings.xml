@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_incoming">Вхідні виклики</string>
+    <string name="channel_incoming_quiet">Вхідні виклики (без звуку)</string>
+    <string name="channel_ongoing">Поточні виклики</string>
+    <string name="channel_missed">Пропущені виклики</string>
+    <string name="unknown">Невідомий</string>
+    <string name="conference_call">Конференц-виклик</string>
+    <string name="unknown_caller">Невідомий абонент</string>
+    <string name="announce_calling">Дзвонить %1$s</string>
+    <!-- Not shown: this file's language code (en, it, de...), so the call announcement picks a voice that speaks it. -->
+    <string name="tts_language">uk</string>
+    <string name="incoming_call">Вхідний виклик</string>
+    <string name="island_incoming">Вхідний</string>
+    <string name="decline">Відхилити</string>
+    <string name="answer">Відповісти</string>
+    <string name="ongoing_call">Поточний виклик</string>
+    <string name="on_hold">Утримується</string>
+    <string name="calling_ellipsis">Виклик…</string>
+    <string name="island_calling">Виклик</string>
+    <string name="hang_up">Завершити</string>
+    <string name="speaker">Динамік</string>
+    <string name="speaker_off">Вимк. динамік</string>
+    <string name="missed_call">Пропущений виклик</string>
+    <string name="private_contact">Приватний контакт</string>
+    <plurals name="missed_calls">
+        <item quantity="one">%d пропущений виклик</item>
+        <item quantity="few">%d пропущені виклики</item>
+        <item quantity="many">%d пропущених викликів</item>
+        <item quantity="other">%d пропущеного виклику</item>
+    </plurals>
+    <string name="missed_latest">Останній: %1$s</string>
+    <string name="call_back">Передзвонити</string>
+    <string name="message">Повідомлення</string>
+    <string-array name="quick_replies">
+        <item>Не можу говорити. Що сталося?</item>
+        <item>Зараз передзвоню.</item>
+        <item>Передзвоню пізніше.</item>
+        <item>Не можу говорити. Передзвониш пізніше?</item>
+    </string-array>
+</resources>
