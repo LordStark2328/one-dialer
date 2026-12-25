@@ -47,6 +47,19 @@ class BlockRulesTest {
     }
 
     @Test
+    fun prefixMatchesAHomeNumberInEitherForm() {
+        val home = NumberKey.Home("421", "0")
+        fun blocks(prefix: String, number: String) =
+            BlockRules.shouldBlock(false, number, { true }, BlockingSettings(prefixes = setOf(prefix)), home)
+        assertEquals(true, blocks("0900", "+421 900 123 456"))
+        assertEquals(true, blocks("+421900", "0900 123 456"))
+        assertEquals(false, blocks("0900", "+421 911 123 456"))
+        // Another country's number is never read as a home one.
+        assertEquals(false, blocks("0900", "+380 900 123 456"))
+        assertEquals(false, blocks("+421112", "112"))
+    }
+
+    @Test
     fun allowlistBeatsPrefixAndNonContactsRules() {
         val s = BlockingSettings(blockNonContacts = true, prefixes = setOf("0300"), allowed = setOf("+92 300 1234567"))
         assertEquals(false, block(hidden = false, contact = false, s, "0300 1234567"))

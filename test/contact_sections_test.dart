@@ -1,4 +1,5 @@
 import 'package:dialer/core/contacts/contacts_repository.dart';
+import 'package:dialer/core/contacts/letter_order.dart';
 import 'package:dialer/features/contacts/contact_sections.dart';
 
 import 'package:dialer/widgets/letter_avatar.dart';
@@ -16,6 +17,22 @@ void main() {
     expect(s.first.$2.map((x) => x.name), ['ali', 'Amar']);
     expect(s[2].$2.map((x) => x.name), ['أحمد', 'ابراهيم']); // hamza forms sort under alef
     expect(s.last.$2.single.name, '123 Taxi');
+  });
+
+  test('Cyrillic names get their own sections, in alphabetical order', () {
+    final s = sectionContacts([
+      for (final n in ['Яна', 'Іван', 'Ірина', 'Єва', 'Ґалина', 'Борис', 'Їжак', 'Адам', 'Bob', '1']) c(n),
+    ]);
+    expect([for (final (l, _) in s) l], ['B', 'А', 'Б', 'Ґ', 'Є', 'І', 'Ї', 'Я', '#']);
+    expect(s[5].$2.map((x) => x.name), ['Іван', 'Ірина']);
+  });
+
+  test('names sort in Ukrainian order, not by character code', () {
+    final names = ['яна', 'їжак', 'іван', 'євген', 'ґалина', 'йосип', 'зоя', 'дмитро', 'гліб', 'bob', 'віра']
+      ..sort(compareNames);
+    expect(names, ['bob', 'віра', 'гліб', 'ґалина', 'дмитро', 'євген', 'зоя', 'іван', 'їжак', 'йосип', 'яна']);
+    expect(compareNames('іван', 'іван петро'), lessThan(0));
+    expect(compareNames('ali', 'ali'), 0);
   });
 
   test('favourites follow the saved order, new ones after by name, missing ids skipped', () {

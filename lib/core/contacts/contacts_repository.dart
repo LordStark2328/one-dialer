@@ -16,6 +16,7 @@ import '../prefs/dialer_prefs.dart';
 import '../telecom/telecom_bridge.dart';
 import '../crash_reporting.dart';
 import '../diagnostics/lag_diagnostics.dart';
+import 'letter_order.dart';
 
 /// A device contact. Usable directly as a T9 entry; only [ContactsRepository.allContacts]
 /// holds contacts without numbers.
@@ -287,7 +288,7 @@ class ContactsRepository {
         if (found.isEmpty || round != _lookupRound) return; // nobody, or the calls already ended
         final ids = {for (final c in contacts.value) c.id};
         final entries = [...contacts.value, ...found.where((c) => ids.add(c.id))]
-          ..sort((a, b) => a.sortKey.compareTo(b.sortKey));
+          ..sort((a, b) => compareNames(a.sortKey, b.sortKey));
         _aliases[key] = found.first;
         _publish(entries);
       } on Object {
@@ -426,7 +427,7 @@ class ContactsRepository {
   /// [rows] as contacts sorted for the list, copies collapsed; runs on any isolate.
   static List<DialerContact> _sorted(List<List<Object?>> rows, String order, String sortBy) {
     final entries = collapseCopies(entriesFrom(rows, order: order, sortBy: sortBy));
-    entries.sort((a, b) => a.sortKey.compareTo(b.sortKey));
+    entries.sort((a, b) => compareNames(a.sortKey, b.sortKey));
     return entries;
   }
 

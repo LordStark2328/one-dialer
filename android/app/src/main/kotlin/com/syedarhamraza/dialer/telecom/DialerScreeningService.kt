@@ -101,25 +101,40 @@ object BlockRules {
         return if (number.trimStart().startsWith("+")) "+$digits" else digits
     }
 
+    /** [prefixForm], and for a [home] number its other form too: "+421900…" and "0900…". */
+    fun prefixForms(number: String, home: NumberKey.Home?): List<String> {
+        val form = prefixForm(number)
+        if (home == null) return listOf(form)
+        val international = "+${home.code}"
+        return when {
+            form.startsWith(international) -> listOf(form, home.trunk + form.removePrefix(international))
+            // Short codes ("112") are only ever dialled as they are.
+            home.trunk.isNotEmpty() && form.length > 6 && form.startsWith(home.trunk) ->
+                listOf(form, international + form.removePrefix(home.trunk))
+            else -> listOf(form)
+        }
+    }
+
     /**
      * Hidden numbers follow the hidden and non-contacts rules; otherwise an allowed number
      * always rings, then prefixes block, then the non-contacts rule. [isContact] is only
-     * evaluated when the non-contacts rule decides (it's a contacts query).
+     * evaluated when the non-contacts rule decides (it's a contacts query). A prefix matches a
+     * [home] number however the network sends it: "0900" blocks "+421 900…" on a Slovak SIM.
      */
-    // shortcut: a prefix is matched against the number as the carrier sends it (+92300... vs
-    // 0300...), so "0300" misses an international-form caller; upgrade with libphonenumber
-    // if users ask.
     fun shouldBlock(
         hiddenNumber: Boolean,
         number: String,
         isContact: () -> Boolean,
         settings: BlockingSettings,
+        home: NumberKey.Home? = NumberKey.home(),
     ): Boolean {
         if (hiddenNumber) return settings.blockHidden || settings.blockNonContacts
         val key = numberKey(number)
         if (key.isNotEmpty() && settings.allowed.any { numberKey(it) == key }) return false
-        val form = prefixForm(number)
-        if (settings.prefixes.any { it.isNotEmpty() && form.startsWith(prefixForm(it)) }) return true
+        if (settings.prefixes.isNotEmpty()) {
+            val forms = prefixForms(number, home)
+            if (settings.prefixes.any { p -> p.isNotEmpty() && forms.any { it.startsWith(prefixForm(p)) } }) return true
+        }
         return settings.blockNonContacts && !isContact()
     }
 }
