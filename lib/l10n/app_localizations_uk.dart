@@ -49,7 +49,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get deselectAll => 'Зняти вибір';
 
   @override
-  String get selectItems => 'Виберіть елементи';
+  String get selectItems => 'Виберіть';
 
   @override
   String get search => 'Пошук';
@@ -126,7 +126,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get add => 'Додати';
 
   @override
-  String get block => 'Заблокувати';
+  String get block => 'Блокувати';
 
   @override
   String get unblock => 'Розблокувати';
@@ -1051,7 +1051,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get accept => 'Прийняти';
 
   @override
-  String get switchToVoice => 'Перейти на голосовий виклик';
+  String get switchToVoice => 'Перейти на голосовий';
 
   @override
   String get cameraOff => 'Вимкнути камеру';
@@ -1256,10 +1256,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Вимкніть одне, інакше блиматимуть обидва. Шукайте в Сповіщеннях або Спеціальних можливостях';
 
   @override
-  String get swipeUpToAnswer => 'Проведіть угору, щоб відповісти';
+  String get swipeUpToAnswer => 'Проведіть угору';
 
   @override
-  String get swipeDownToAnswer => 'Проведіть униз, щоб відповісти';
+  String get swipeDownToAnswer => 'Проведіть униз';
 
   @override
   String get answerButtons => 'Екран виклику';
@@ -1930,7 +1930,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get stopRecording => 'Зупинити запис';
 
   @override
-  String get recordSetUpFirst => 'Записувати (спершу налаштуйте)';
+  String get recordSetUpFirst => 'Запис (налаштуйте)';
 
   @override
   String get recordingNow => 'Триває запис';
@@ -2008,7 +2008,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get filterUnknown => 'Невідомі';
 
   @override
-  String get saveToPhone => 'Зберегти в телефон';
+  String get saveToPhone => 'Зберегти';
 
   @override
   String get searchRecordings => 'Пошук записів';
@@ -2617,7 +2617,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get groupByContact => 'Групувати за контактами';
 
   @override
-  String get dontGroupByContact => 'Не групувати за контактами';
+  String get dontGroupByContact => 'Не групувати';
 
   @override
   String get keypadAndContacts => 'Клавіатура й контакти';
@@ -2878,7 +2878,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get unlockPrivateVault => 'Розблокувати приватний сейф';
 
   @override
-  String get moveToVault => 'Перемістити в приватний сейф';
+  String get moveToVault => 'Перемістити в сейф';
 
   @override
   String moveToVaultTitle(String name) {
@@ -2910,7 +2910,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vaultEmpty =>
-      'Приватних контактів ще немає. Відкрийте контакт і виберіть ⋮ › Перемістити в приватний сейф.';
+      'Приватних контактів ще немає. Відкрийте контакт і виберіть ⋮ › Перемістити в сейф.';
 
   @override
   String get vaultCalls => 'Історія викликів';
