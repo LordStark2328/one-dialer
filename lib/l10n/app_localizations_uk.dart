@@ -1354,7 +1354,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get autoAnswerDelay => 'Затримка автовідповіді';
 
   @override
-  String get replyWithSms => 'Відповісти через SMS';
+  String get replyWithSms => 'Відповіді через SMS';
 
   @override
   String get speakerDefault => 'Виклики через динамік за умовчанням';
@@ -1364,10 +1364,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Крім випадків, коли підключено навушники або Bluetooth';
 
   @override
-  String get quickDeclineMessage => 'Повідомлення при відхиленні';
+  String get quickDeclineMessage => 'Відповідь через SMS';
 
   @override
-  String get quickDeclineMessages => 'Повідомлення при відхиленні';
+  String get quickDeclineMessages => 'Відповіді через SMS';
 
   @override
   String get quickDeclineHint =>
@@ -1505,10 +1505,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get aboutOneDialer => 'Про One Dialer';
 
   @override
-  String get themeLight => 'Світла';
+  String get themeLight => 'Світлий';
 
   @override
-  String get themeDark => 'Темна';
+  String get themeDark => 'Темний';
 
   @override
   String get openDetails => 'Відкрити відомості';
@@ -1634,7 +1634,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get callsFromOtherAppsSubtitle =>
-      'Показувати виклики WhatsApp та інших додатків у Недавніх';
+      'Показувати виклики WhatsApp та інших додатків у «Викликах»';
 
   @override
   String get manageContactsSubtitle =>
@@ -1665,7 +1665,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get setupDisclosure =>
-      'One Dialer використовує дозвіл «Телефон», щоб здійснювати виклики та керувати ними на ваших SIM-картах, «Журнали викликів» – для Недавніх і пропущених викликів, «Контакти» – для імен, фото й пошуку, а «Сповіщення» – для вхідних, поточних і пропущених викликів. Ваші виклики, історія викликів і контакти ніколи не залишають телефон. Звіти про збої (без особистих даних) допомагають виправляти помилки.';
+      'One Dialer використовує дозвіл «Телефон», щоб здійснювати виклики та керувати ними на ваших SIM-картах, «Журнали викликів» – для недавніх і пропущених викликів, «Контакти» – для імен, фото й пошуку, а «Сповіщення» – для вхідних, поточних і пропущених викликів. Ваші виклики, історія викликів і контакти ніколи не залишають телефон. Звіти про збої (без особистих даних) допомагають виправляти помилки.';
 
   @override
   String get installedDirectly => 'Установлено напряму';
