@@ -124,6 +124,10 @@ void main() {
     expect(dayLabel(l10n, DateTime(2026, 10, 13), now), 'Tuesday');
     expect(dayLabel(l10n, DateTime(2026, 9, 2), now), '2 Sep');
     expect(dayLabel(l10n, DateTime(2025, 9, 2), now), '2 Sep 2025');
+    // Clocks go forward on Sunday 28 March 2027 in Europe, so that day lasts 23 hours there.
+    final monday = DateTime(2027, 3, 29, 9);
+    expect(dayLabel(l10n, DateTime(2027, 3, 28, 20), monday), 'Yesterday');
+    expect(dayLabel(l10n, DateTime(2027, 3, 27, 20), monday), 'Saturday');
   });
 
   test('time and duration labels', () {
