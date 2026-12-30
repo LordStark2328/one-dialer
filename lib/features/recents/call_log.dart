@@ -187,7 +187,8 @@ List<(DateTime, List<CallGroup>)> groupByDay(
 
 /// "Today", "Yesterday", a weekday within the last week, else "12 Mar" (plus year if not this year).
 String dayLabel(AppLocalizations l10n, DateTime day, DateTime now) {
-  final diff = _day(now).difference(_day(day)).inDays;
+  // In UTC, where every day has 24 hours: the day the clocks go forward has 23.
+  final diff = DateTime.utc(now.year, now.month, now.day).difference(DateTime.utc(day.year, day.month, day.day)).inDays;
   if (diff == 0) return l10n.today;
   if (diff == 1) return l10n.yesterday;
   final label = DateFormat(
