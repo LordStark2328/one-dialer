@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
+import java.io.File
 
 /**
  * Settings › Back up & restore: one backup file, `One Dialer/One Dialer backup.zip` in a folder
@@ -50,17 +51,22 @@ object AutoBackup {
     }
 
     /** Writes the backup over the last one; false (and marked failed) when the folder can't be written. */
+    @Synchronized
     fun write(context: Context): Boolean {
         val tree = tree(context) ?: return false
+        val ready = File(context.cacheDir, "backup.zip")
         val ok = runCatching {
+            // Made in full first: a failure half way must not cost the last good backup.
+            ready.outputStream().use { SettingsBackup.export(context, it) }
             val resolver = context.contentResolver
             val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
             val folder = child(context, tree, root, FOLDER)
                 ?: DocumentsContract.createDocument(resolver, root, DocumentsContract.Document.MIME_TYPE_DIR, FOLDER)!!
             val file = child(context, tree, folder, FILE)
                 ?: DocumentsContract.createDocument(resolver, folder, "application/zip", FILE)!!
-            resolver.openOutputStream(file, "wt")!!.use { SettingsBackup.export(context, it) }
+            resolver.openOutputStream(file, "wt")!!.use { out -> ready.inputStream().use { it.copyTo(out) } }
         }.isSuccess
+        ready.delete()
         prefs(context).edit().apply {
             if (ok) putLong("last", System.currentTimeMillis())
             putBoolean("failed", !ok)
