@@ -54,6 +54,8 @@ class BlockRulesTest {
         val pakistan = NumberKey.Home("92", "0")
         assertEquals(true, blocks(pakistan, "0300", "+92 300 1234567"))
         assertEquals(true, blocks(pakistan, "+92300", "0300 1234567"))
+        assertEquals(true, blocks(pakistan, "0300", "0092 300 1234567"))
+        assertEquals(true, blocks(pakistan, "0300", "+92 0300 1234567"))
         assertEquals(false, blocks(pakistan, "0300", "+92 301 1234567"))
         // Another country's number is never read as a home one, and a short code is only itself.
         assertEquals(false, blocks(pakistan, "0300", "+44 300 1234567"))
@@ -63,6 +65,11 @@ class BlockRulesTest {
 
     @Test
     fun prefixFormsFollowTheHomeTrunk() {
+        // China's mobile numbers are written without the 0.
+        val china = NumberKey.Home("86", "0")
+        assertEquals(true, blocks(china, "131", "+86 131 2345 6789"))
+        assertEquals(true, blocks(china, "+86131", "131 2345 6789"))
+        assertEquals(false, blocks(china, "131", "+44 131 234 5678"))
         // Russia writes 8, Spain nothing, the US an optional 1.
         assertEquals(true, blocks(NumberKey.Home("7", "8"), "8900", "+7 900 123-45-67"))
         val spain = NumberKey.Home("34", "")

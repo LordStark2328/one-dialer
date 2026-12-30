@@ -101,21 +101,24 @@ object BlockRules {
         return if (number.trimStart().startsWith("+")) "+$digits" else digits
     }
 
-    /** [prefixForm], and for a [home] number its other forms too: "+92300…" is also "0300…". */
+    /**
+     * [prefixForm], and for a [home] number its other forms too: "+92300…" is also "0300…" and
+     * "300…", since many countries' numbers are often written without the trunk 0.
+     */
     fun prefixForms(number: String, home: NumberKey.Home?): Set<String> {
         val form = prefixForm(number)
         if (home == null) return setOf(form)
         val international = "+${home.code}"
-        // The US and Canada: "1" is both, and numbers are mostly written without it.
-        val optionalTrunk = home.trunk == home.code
+        val plus = if (form.startsWith("00")) "+${form.drop(2)}" else form
         val national = when {
-            form.startsWith(international) -> form.removePrefix(international)
+            // "+92 0300…": a trunk 0 written after the code, as in [NumberKey.of].
+            plus.startsWith(international) -> plus.removePrefix(international)
+                .let { if (home.trunk.startsWith("0")) it.removePrefix(home.trunk) else it }
             // Another country's number, or a short code ("112"), which is only ever dialled as it is.
-            form.startsWith("+") || form.startsWith("00") || form.length <= 6 -> null
-            form.startsWith(home.trunk) -> form.removePrefix(home.trunk)
-            else -> form.takeIf { optionalTrunk }
-        } ?: return setOf(form)
-        return setOfNotNull(form, international + national, home.trunk + national, national.takeIf { optionalTrunk })
+            plus.startsWith("+") || form.length <= 6 -> return setOf(form)
+            else -> form.removePrefix(home.trunk)
+        }
+        return setOf(form, international + national, home.trunk + national, national)
     }
 
     /**
