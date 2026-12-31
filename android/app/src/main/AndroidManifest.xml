@@ -190,6 +190,7 @@
         <package android:name="org.telegram.messenger.web" />
         <package android:name="org.telegram.messenger.beta" />
         <package android:name="org.thunderdog.challegram" />
+        <package android:name="ir.ilmili.telegraph" />
         <package android:name="com.viber.voip" />
         <package android:name="org.thoughtcrime.securesms" />
         <!-- SMS apps, so Send message can find the default one's home screen (CallBridge "sendSms") -->

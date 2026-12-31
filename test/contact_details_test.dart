@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:dialer/core/contacts/contacts_repository.dart';
 import 'package:dialer/features/contacts/contact_details_screen.dart';
+import 'package:dialer/features/contacts/contact_subpages.dart';
 import 'package:dialer/features/recents/call_log.dart';
 import 'package:dialer/features/recents/call_log_repository.dart';
 import 'package:dialer/theme/one_ui_theme.dart';
@@ -156,6 +157,20 @@ void main() {
     await tester.pump();
     final args = opened.where((c) => c.method == 'openContactData').single.arguments as Map;
     expect((args['contactId'], args['dataId'], args['mimeType']), ('7', 3, viber));
+  });
+
+  test("a contact copy names the app it lives in", () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    for (final (type, name) in const [
+      ('com.viber.voip', 'Viber'),
+      ('ir.ilmili.telegraph', 'Telegraph'),
+      ('org.telegram.messenger', 'Telegram'),
+      ('org.thoughtcrime.securesms', 'Signal'),
+      ('com.whatsapp', 'WhatsApp'),
+      ('com.google', 'Google'),
+    ]) {
+      expect(accountApp(l10n, type), name);
+    }
   });
 
   testWidgets('a WhatsApp chat without a contact row still opens, by the contact', (tester) async {

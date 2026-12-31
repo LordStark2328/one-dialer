@@ -24,8 +24,7 @@ object ContactExtras {
     /**
      * A messaging app that adds rows to contacts: its "Message" row's [mime], and [link], the app's own
      * click-to-chat link that the international digits complete (opens a chat with no row at all).
-     * [builds] are its other builds (Telegram's own APK...), which use the same rows and links;
-     * [rows] is what its rows' type looks like (SQL LIKE), where one build of the app differs from another.
+     * [builds] are its other builds (Telegram's own APK...), which use the same rows and links.
      */
     data class ChatApp(
         val label: String,
@@ -33,12 +32,14 @@ object ContactExtras {
         val mime: String,
         val link: String,
         val builds: List<String> = emptyList(),
-        val rows: String = mime,
     ) {
         fun linkFor(digits: String) = "$link$digits"
 
         /** WhatsApp's row keeps the number in its jid; Telegram's holds a user id instead. */
         val rowHasNumber get() = link.startsWith("https://wa.me/")
+
+        /** Telegram has many builds and clients, so its tiles carry the name the phone shows for the app. */
+        val isTelegram get() = link.startsWith("https://t.me/")
     }
 
     /** Messaging apps shown on the contact page like Samsung, and on the keypad for a typed number. */
@@ -52,11 +53,10 @@ object ContactExtras {
             "Telegram", "org.telegram.messenger", "vnd.android.cursor.item/vnd.org.telegram.messenger.android.profile", "https://t.me/+",
             builds = listOf("org.telegram.messenger.web", "org.telegram.messenger.beta", "org.thunderdog.challegram"),
         ),
-        // Viber's link wants the + spelled %2B. Its row is found by its shape: closed source, so its exact name isn't documented.
-        ChatApp(
-            "Viber", "com.viber.voip", "vnd.android.cursor.item/vnd.com.viber.voip.viber_number_message", "viber://chat?number=%2B",
-            rows = "vnd.android.cursor.item/%viber%message%",
-        ),
+        // A Telegram client with rows of its own (seen on a phone, 13.2.2.2).
+        ChatApp("Telegraph", "ir.ilmili.telegraph", "vnd.android.cursor.item/vnd.ir.ilmili.telegraph.android.profile", "https://t.me/+"),
+        // Viber's link wants the + spelled %2B.
+        ChatApp("Viber", "com.viber.voip", "vnd.android.cursor.item/vnd.com.viber.voip.viber_number_message", "viber://chat?number=%2B"),
         ChatApp("Signal", "org.thoughtcrime.securesms", "vnd.android.cursor.item/vnd.org.thoughtcrime.securesms.contact", "https://signal.me/#p/+"),
     )
 
@@ -109,13 +109,13 @@ object ContactExtras {
         val hasNumber = numberDigits(context, contactId) != null
         for (app in APPS) {
             val pkg = installed(context, app) ?: continue
-            val row = rowFor(context, contactId, app.rows)
+            val row = rowFor(context, contactId, app.mime)
             // A synced row (Meet's, from the Google account) stays when its app is missing or disabled,
             // and tapping it opened nothing (NO_APP on vivo): show only what the app can open.
             val rowOpens = row != null && pinned(context, row.view().setPackage(pkg)) != null
             val numberOpens = hasNumber && pinnedLink(context, app, "1") != null
-            if (!offersChat(row != null, rowOpens, row == null && hasAnyRow(context, app.rows), numberOpens)) continue
-            out += mapOf("label" to app.label, "dataId" to row?.id, "mimeType" to app.mime, "icon" to appIcon(context, pkg))
+            if (!offersChat(row != null, rowOpens, row == null && hasAnyRow(context, app.mime), numberOpens)) continue
+            out += mapOf("label" to label(context, app, pkg), "dataId" to row?.id, "mimeType" to app.mime, "icon" to appIcon(context, pkg))
         }
         return out
     }
@@ -125,20 +125,25 @@ object ContactExtras {
         runCatching { context.packageManager.getApplicationInfo(it, 0).enabled }.getOrDefault(false)
     }
 
+    /** [app]'s name on its tile, installed as [pkg]. */
+    private fun label(context: Context, app: ChatApp, pkg: String): String = app.label.takeUnless { app.isTelegram }
+        ?: runCatching { context.packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)).toString() } }.getOrNull()
+        ?: app.label
+
     /** An app's row on a contact: [data1] is WhatsApp's jid (`<digits>@s.whatsapp.net`). */
     private data class Row(val id: Long, val data1: String?, val mime: String) {
         fun view(): Intent = Intent(Intent.ACTION_VIEW).setDataAndType(ContentUris.withAppendedId(Data.CONTENT_URI, id), mime)
     }
 
-    /** The contact's row now whose type is [mimeType] (LIKE, for [ChatApp.rows]). */
+    /** The contact's [mimeType] row now. */
     private fun rowFor(context: Context, contactId: String, mimeType: String): Row? =
         context.contentResolver.query(
-            Data.CONTENT_URI, arrayOf(Data._ID, Data.DATA1, Data.MIMETYPE),
-            "${Data.CONTACT_ID} = ? AND ${Data.MIMETYPE} LIKE ?", arrayOf(contactId, mimeType), null,
-        )?.use { c -> if (c.moveToFirst()) Row(c.getLong(0), c.getString(1), c.getString(2)) else null }
+            Data.CONTENT_URI, arrayOf(Data._ID, Data.DATA1),
+            "${Data.CONTACT_ID} = ? AND ${Data.MIMETYPE} = ?", arrayOf(contactId, mimeType), null,
+        )?.use { c -> if (c.moveToFirst()) Row(c.getLong(0), c.getString(1), mimeType) else null }
 
     private fun hasAnyRow(context: Context, mimeType: String): Boolean =
-        context.contentResolver.query(Data.CONTENT_URI, arrayOf(Data._ID), "${Data.MIMETYPE} LIKE ?", arrayOf(mimeType), null)
+        context.contentResolver.query(Data.CONTENT_URI, arrayOf(Data._ID), "${Data.MIMETYPE} = ?", arrayOf(mimeType), null)
             ?.use { it.moveToFirst() } == true
 
     /** The digits of a WhatsApp jid (`923001234567@s.whatsapp.net` → `923001234567`), else null. */
@@ -174,8 +179,10 @@ object ContactExtras {
     /** The installed chat apps that can open a chat with the typed [number]: label, pkg, icon (PNG). */
     fun chatAppsForNumber(context: Context, number: String): List<Map<String, Any?>> {
         if (e164Digits(context, number) == null) return emptyList()
-        return APPS.filter { pinnedLink(context, it, "1") != null }
-            .map { mapOf("label" to it.label, "pkg" to it.pkg, "icon" to appIcon(context, installed(context, it) ?: it.pkg)) }
+        return APPS.filter { pinnedLink(context, it, "1") != null }.map {
+            val pkg = installed(context, it) ?: it.pkg
+            mapOf("label" to label(context, it, pkg), "pkg" to it.pkg, "icon" to appIcon(context, pkg))
+        }
     }
 
     /** Opens [pkg]'s chat with the typed [number] by its link; [done] says whether it opened. */
@@ -205,7 +212,7 @@ object ContactExtras {
      */
     fun openData(context: Context, contactId: String?, dataId: Long?, mimeType: String, done: (Boolean) -> Unit) {
         val app = APPS.firstOrNull { it.mime == mimeType }
-        val row = contactId?.let { rowFor(context, it, app?.rows ?: mimeType) } ?: dataId?.let { Row(it, null, mimeType) }
+        val row = contactId?.let { rowFor(context, it, mimeType) } ?: dataId?.let { Row(it, null, mimeType) }
         val chatApp = app?.let { installed(context, it) }
         val owner = chatApp ?: row?.let {
             // The row's account type is its app's package (WhatsApp, Telegram, Meet...).

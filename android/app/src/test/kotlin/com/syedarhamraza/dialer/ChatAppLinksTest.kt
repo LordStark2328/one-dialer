@@ -26,23 +26,27 @@ class ChatAppLinksTest {
         assertFalse(app("com.viber.voip").rowHasNumber)
     }
 
-    /** SQL's LIKE, as the contacts database matches [ContactExtras.ChatApp.rows]. */
-    private fun like(pattern: String, value: String) =
-        Regex(pattern.split("%").joinToString(".*") { part -> part.split("_").joinToString(".") { Regex.escape(it) } }, RegexOption.IGNORE_CASE)
-            .matches(value)
+    @Test
+    fun noTwoAppsShareAPackageOrARow() {
+        val packages = ContactExtras.APPS.flatMap { it.builds + it.pkg }
+        assertEquals(packages.distinct(), packages)
+        val rows = ContactExtras.APPS.map { it.mime }
+        assertEquals(rows.distinct(), rows)
+    }
 
     @Test
-    fun eachAppFindsOnlyItsOwnMessageRow() {
-        val rows = ContactExtras.APPS.map { it.mime } + listOf(
-            "vnd.android.cursor.item/vnd.com.viber.voip.viber_number_call",
-            "vnd.android.cursor.item/vnd.com.viber.voip.viber_out_call_viber",
-            "vnd.android.cursor.item/vnd.com.whatsapp.voip.call",
-            "vnd.android.cursor.item/vnd.com.whatsapp.video.call",
-            "vnd.android.cursor.item/vnd.org.telegram.messenger.android.call",
-            "vnd.android.cursor.item/vnd.org.thoughtcrime.securesms.call",
-            "vnd.android.cursor.item/phone_v2",
-        )
-        for (app in ContactExtras.APPS) assertEquals(listOf(app.mime), rows.filter { like(app.rows, it) })
+    fun telegraphIsATelegramWithItsOwnRows() {
+        val telegraph = app("ir.ilmili.telegraph")
+        assertEquals("https://t.me/+923001234567", telegraph.linkFor("923001234567"))
+        assertEquals("vnd.android.cursor.item/vnd.ir.ilmili.telegraph.android.profile", telegraph.mime)
+        assertTrue(telegraph.isTelegram)
+        assertFalse(app("com.viber.voip").isTelegram)
+    }
+
+    @Test
+    fun viberMatchesItsMessageRow() {
+        // Its others on a phone: viber_number_call, google_voice_message, viber_out_call_viber, viber_out_call_none_viber.
+        assertEquals("vnd.android.cursor.item/vnd.com.viber.voip.viber_number_message", app("com.viber.voip").mime)
     }
 
     @Test
