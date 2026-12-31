@@ -598,6 +598,12 @@ abstract class AppLocalizations {
   /// **'Call logs'**
   String get callLogs;
 
+  /// No description provided for @rowHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get rowHistory;
+
   /// No description provided for @deleteCallHistory.
   ///
   /// In en, this message translates to:
@@ -2638,6 +2644,12 @@ abstract class AppLocalizations {
   /// **'Open details'**
   String get openDetails;
 
+  /// No description provided for @menuUnderRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu under the row'**
+  String get menuUnderRow;
+
   /// No description provided for @writeInKeypad.
   ///
   /// In en, this message translates to:
@@ -4599,6 +4611,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Green circle'**
   String get callButtonLit;
+
+  /// No description provided for @callButtonOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Grey outline'**
+  String get callButtonOutline;
 
   /// No description provided for @tapAlreadyCalls.
   ///

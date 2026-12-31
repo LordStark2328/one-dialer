@@ -282,6 +282,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get callLogs => 'Anruflisten';
 
   @override
+  String get rowHistory => 'Verlauf';
+
+  @override
   String get deleteCallHistory => 'Anrufliste löschen';
 
   @override
@@ -1502,6 +1505,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get openDetails => 'Details öffnen';
 
   @override
+  String get menuUnderRow => 'Menü unter der Zeile';
+
+  @override
   String get writeInKeypad => 'In Wähltastatur schreiben';
 
   @override
@@ -2583,6 +2589,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get callButtonLit => 'Grüner Kreis';
+
+  @override
+  String get callButtonOutline => 'Graue Kontur';
 
   @override
   String get tapAlreadyCalls => 'Tippen auf einen Anruf ruft schon an';

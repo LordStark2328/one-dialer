@@ -228,8 +228,8 @@ class DialerPrefs {
     }
   }
 
-  /// Settings › "Tap a recent call": `details` (open its page), `dial` (write the number
-  /// in the keypad) or `call` (call it, on [tapSim]). Notifiers so rows read it synchronously;
+  /// Settings › "Tap a recent call": `details` (open its page), `menu` (message, video and history
+  /// under the row), `dial` (write the number in the keypad) or `call` (call it, on [tapSim]). Notifiers so rows read it synchronously;
   /// [loadChoices] fills them at startup.
   final recentTap = ValueNotifier('details');
 
@@ -288,7 +288,7 @@ class DialerPrefs {
   final swipeStyle = ValueNotifier('pill');
   final callButtonStyle = ValueNotifier('tint');
   static const swipeStyles = ['pill', 'flat'];
-  static const callButtonStyles = ['tint', 'glyph', 'lit'];
+  static const callButtonStyles = ['tint', 'glyph', 'lit', 'outline'];
 
   // Manage contacts. Accounts are keyed `type|name` (`|` is the phone itself).
   final showPhotos = ValueNotifier(true);
@@ -341,7 +341,7 @@ class DialerPrefs {
     favouriteOrder.value = readList('contacts_favourite_order') ?? const [];
     // Ignores values from earlier test builds that no longer exist.
     final tap = read<String>('recent_tap');
-    if (tap == 'details' || tap == 'dial' || tap == 'call') recentTap.value = tap!;
+    if (tap == 'details' || tap == 'menu' || tap == 'dial' || tap == 'call') recentTap.value = tap!;
     if (read<String>('tap_sim') case final v? when _isSimRule(v)) tapSim.value = v;
     if (read<String>('swipe_sim') case final v? when _isSimRule(v)) swipeSim.value = v;
     rowCallButton.value = read<bool>('row_call_button') ?? false;
@@ -369,6 +369,16 @@ class DialerPrefs {
       await setRecentTap('call');
       await setTapSim('menu');
     }
+  }
+
+  /// This build's own Calls row, once: the grey call button at its end and a tap that opens the menu
+  /// under it. Settings › Quick calling changes both, and they stay as chosen there.
+  Future<void> applyCallRowDefaults() async {
+    if (await _prefs.getBool('call_row_defaults') ?? false) return;
+    await setRowCallButton(true);
+    await setCallButtonStyle('outline');
+    await setRecentTap('menu');
+    await _prefs.setBool('call_row_defaults', true);
   }
 
   /// Settings › "Appearance": `system`, `light` or `dark`.

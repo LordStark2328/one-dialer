@@ -282,6 +282,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get callLogs => 'Журнали викликів';
 
   @override
+  String get rowHistory => 'Історія';
+
+  @override
   String get deleteCallHistory => 'Видалити історію викликів';
 
   @override
@@ -1514,6 +1517,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get openDetails => 'Відкрити відомості';
 
   @override
+  String get menuUnderRow => 'Меню під рядком';
+
+  @override
   String get writeInKeypad => 'Ввести на клавіатурі';
 
   @override
@@ -2606,6 +2612,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get callButtonLit => 'Зелене коло';
+
+  @override
+  String get callButtonOutline => 'Сірий контур';
 
   @override
   String get tapAlreadyCalls => 'Натискання на виклик уже телефонує';

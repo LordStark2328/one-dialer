@@ -16,12 +16,16 @@ import '../../theme/one_ui_scroll.dart';
 import '../../widgets/row_call_button.dart';
 import '../../widgets/cos_dialog.dart';
 import '../../widgets/call_glass.dart';
+import '../../widgets/call_glyph.dart';
 import '../../widgets/letter_avatar.dart';
 import '../../widgets/one_ui_floating_action_bar.dart';
 import '../../widgets/one_ui_floating_menu.dart';
 import '../../widgets/round_header_controls.dart';
 import '../../widgets/place_call.dart';
+import '../../widgets/place_video_call.dart';
 import '../../widgets/swipe_action.dart';
+import '../contacts/contact_subpages.dart' show ContactHistoryScreen;
+import '../contacts/editor/add_to_contacts.dart';
 import '../in_call/call_controls.dart';
 import '../recordings/recordings_screen.dart';
 import '../settings/settings_screen.dart';
@@ -67,6 +71,10 @@ class _RecentsScreenState extends State<RecentsScreen> {
   /// header count and the visible rows' checkboxes rebuild, not the whole list.
   final _headerKey = GlobalKey();
   final _selectionChanged = ValueNotifier(0);
+
+  /// The row whose menu is open ([DialerPrefs.recentTap] `menu`), by its group's oldest call, which
+  /// stays the same when the caller calls again. One at a time.
+  final _openMenu = ValueNotifier<int?>(null);
 
   /// The big "Calls" going under the header, where a small one takes over.
   final _collapse = TitleCollapse(titleTop: 0);
@@ -115,6 +123,7 @@ class _RecentsScreenState extends State<RecentsScreen> {
     DialerPrefs.instance.changes.removeListener(_loadPrefs);
     _repo.calls.removeListener(_loadNotes);
     _selectionChanged.dispose();
+    _openMenu.dispose();
     _collapse.dispose();
     super.dispose();
   }
@@ -162,6 +171,7 @@ class _RecentsScreenState extends State<RecentsScreen> {
     }
     // Unticking the last row keeps selection mode, as "Select items" (ColorOS).
     if (entering) {
+      _openMenu.value = null;
       setState(() {});
     } else {
       _selectionChanged.value++;
@@ -484,11 +494,20 @@ class _RecentsScreenState extends State<RecentsScreen> {
     final prefs = DialerPrefs.instance;
     final callable = !call.isPrivate && call.number.isNotEmpty && !call.isApp;
     void callNow(BuildContext row) => placeCall(context, call.number, anchorContext: row);
+    // With the menu under the row, a call an app logged has its call button too: it offers that app.
+    final rowMenu = prefs.recentTap.value == 'menu' && !call.isPrivate && call.number.isNotEmpty;
+    final appButton = rowMenu && call.isApp;
+    final menuId = group.calls.last.id;
     // What a tap does is the Settings choice (DialerPrefs.recentTap): open the details page,
-    // write the number in the keypad so the call is one more, deliberate tap, or call it on the
-    // tap's own SIM choice (DialerPrefs.tapSim).
+    // open the menu under the row, write the number in the keypad so the call is one more,
+    // deliberate tap, or call it on the tap's own SIM choice (DialerPrefs.tapSim).
     void tap(BuildContext row) {
       if (_selected != null) return _toggle(group);
+      if (rowMenu) {
+        widget.keypadOpen?.value = false;
+        _openMenu.value = _openMenu.value == menuId ? null : menuId;
+        return;
+      }
       if (call.isApp) {
         showAppCallBack(context, call, anchorContext: row);
         return;
@@ -533,9 +552,17 @@ class _RecentsScreenState extends State<RecentsScreen> {
               ),
               onTap: () => tap(row),
               onInfo: details,
-              onCall: prefs.rowCallButton.value && !prefs.tapCalls && callable ? () => callNow(row) : null,
-              // With the call button, info shows only while a tap does something other than open details.
-              showInfo: !(prefs.rowCallButton.value && callable) || prefs.recentTap.value != 'details',
+              onCall: !prefs.rowCallButton.value || prefs.tapCalls
+                  ? null
+                  : callable
+                  ? () => callNow(row)
+                  : appButton
+                  ? () => showAppCallBack(context, call, anchorContext: row)
+                  : null,
+              // With the call button, info shows only while a tap neither opens details nor the menu, which has them.
+              showInfo:
+                  !(prefs.rowCallButton.value && (callable || appButton)) ||
+                  (prefs.recentTap.value != 'details' && !rowMenu),
               onLongPress: () {
                 HapticFeedback.mediumImpact();
                 _toggle(group);
@@ -543,7 +570,181 @@ class _RecentsScreenState extends State<RecentsScreen> {
             ),
           ),
         ),
+        if (rowMenu)
+          ValueListenableBuilder(
+            valueListenable: _openMenu,
+            builder: (context, open, _) => _RowMenuSlot(
+              open: open == menuId,
+              child: _RowMenu(call: call),
+            ),
+          ),
       ],
+    );
+  }
+}
+
+/// A row's menu growing open under it and closing again; built only while it shows.
+class _RowMenuSlot extends StatelessWidget {
+  const _RowMenuSlot({required this.open, required this.child});
+
+  final bool open;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: open ? 1 : 0),
+    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 240),
+    curve: Curves.easeOutCubic,
+    onEnd: () {
+      if (open) _clearNavBar(context);
+    },
+    builder: (context, t, child) => t <= 0
+        ? const SizedBox(width: double.infinity)
+        : ClipRect(
+            child: Align(
+              alignment: Alignment.topCenter,
+              heightFactor: t,
+              child: Opacity(opacity: t, child: child),
+            ),
+          ),
+    child: child,
+  );
+
+  /// Opened on a row at the bottom, it would sit behind the floating tabs: scrolls it above them.
+  static void _clearNavBar(BuildContext context) {
+    if (!context.mounted) return;
+    final scrollable = Scrollable.of(context);
+    final box = context.findRenderObject();
+    final view = scrollable.context.findRenderObject();
+    if (box is! RenderBox || view is! RenderBox) return;
+    final bottom = box.localToGlobal(Offset(0, box.size.height), ancestor: view).dy;
+    final hidden = bottom - (view.size.height - navBarClearance(context));
+    final position = scrollable.position;
+    if (hidden <= 0 || position.isScrollingNotifier.value) return;
+    final target = math.min(position.pixels + hidden, position.maxScrollExtent);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      position.jumpTo(target);
+    } else {
+      position.animateTo(target, duration: const Duration(milliseconds: 240), curve: Curves.easeOutCubic);
+    }
+  }
+}
+
+/// What a tapped row offers besides the call its button makes: Message, Video, Add for a number that
+/// isn't saved, and History.
+class _RowMenu extends StatelessWidget {
+  const _RowMenu({required this.call});
+
+  final CallLogEntry call;
+
+  @override
+  Widget build(BuildContext context) {
+    final contact = ContactsRepository.instance.contactFor(call.number);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+      child: Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: _RowMenuButton(
+              icon: Icons.chat_rounded,
+              label: context.l10n.message,
+              onTap: () => openOrToast(context, () => TelecomBridge.instance.sendSms(call.number)),
+            ),
+          ),
+          Expanded(
+            child: VideoTileLoader(
+              number: call.number,
+              builder: (context, onTap) =>
+                  _RowMenuButton(icon: Icons.videocam_rounded, label: context.l10n.video, onTap: onTap),
+            ),
+          ),
+          if (contact == null) Expanded(child: _AddButton(number: call.number)),
+          Expanded(
+            child: _RowMenuButton(
+              icon: Icons.history_rounded,
+              label: context.l10n.rowHistory,
+              // A saved contact's whole history; an unsaved number's page lists its calls.
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      contact != null ? ContactHistoryScreen(contact: contact) : CallDetailsScreen(call: call),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Add, holding the key its New / Existing menu pops from.
+class _AddButton extends StatefulWidget {
+  const _AddButton({required this.number});
+
+  final String number;
+
+  @override
+  State<_AddButton> createState() => _AddButtonState();
+}
+
+class _AddButtonState extends State<_AddButton> {
+  final _key = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) => _RowMenuButton(
+    key: _key,
+    icon: Icons.person_add_alt_1_rounded,
+    label: context.l10n.add,
+    onTap: () => showAddToContacts(context, widget.number, anchorKey: _key),
+  );
+}
+
+/// The details page's tile ([DetailsActionTile]) at a row's size; a long label shrinks to fit.
+class _RowMenuButton extends StatelessWidget {
+  const _RowMenuButton({super.key, required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = onTap == null ? context.palette.textTertiary : context.palette.textPrimary;
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      child: Material(
+        color: context.palette.card,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            child: Column(
+              children: [
+                CallGlyph(icon, color: color, size: 22),
+                const SizedBox(height: 2),
+                // One height for all, so a shrunk label doesn't leave its tile shorter than the others.
+                SizedBox(
+                  height: MediaQuery.textScalerOf(context).scale(18),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: color),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -839,17 +1040,31 @@ class _CallRow extends StatelessWidget {
       splashColor: context.palette.textPrimary.withValues(alpha: 0.06),
       highlightColor: context.palette.textPrimary.withValues(alpha: 0.03),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 8, 10),
+        padding: const EdgeInsets.fromLTRB(13, 10, 8, 10),
         child: Row(
           children: [
             // ColorOS 17's call rows repeat every 82 dp: 61 + 2 × 10 padding + the 1 dp divider.
             const SizedBox(height: 61),
-            AppBadged(
-              package: call.appPackage,
-              // ColorOS's 46 dp, which puts the name where its rows have it.
-              child: CallerAvatar(number: call.number, name: name, isPrivate: call.isPrivate, size: 46),
+            // The avatar opens the caller's page whatever a tap on the row does; while selecting it's part of the row.
+            Semantics(
+              button: !selecting,
+              label: selecting ? null : context.l10n.callDetails,
+              onTap: selecting ? null : onInfo,
+              excludeSemantics: !selecting,
+              child: InkResponse(
+                onTap: selecting ? null : onInfo,
+                radius: 30,
+                child: Padding(
+                  padding: const EdgeInsets.all(7),
+                  child: AppBadged(
+                    package: call.appPackage,
+                    // ColorOS's 46 dp, which puts the name where its rows have it.
+                    child: CallerAvatar(number: call.number, name: name, isPrivate: call.isPrivate, size: 46),
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 7),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

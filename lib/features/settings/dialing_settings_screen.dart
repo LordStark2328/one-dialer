@@ -49,7 +49,12 @@ class _DialingSettingsScreenState extends State<DialingSettingsScreen> {
                     subtitle: l10n.tapRecentCallSubtitle,
                     anchor: _tapKey,
                     value: prefs.recentTap,
-                    labels: {'details': l10n.openDetails, 'dial': l10n.writeInKeypad, 'call': l10n.call},
+                    labels: {
+                      'details': l10n.openDetails,
+                      'menu': l10n.menuUnderRow,
+                      'dial': l10n.writeInKeypad,
+                      'call': l10n.call,
+                    },
                     onPick: prefs.setRecentTap,
                   ),
                   switchRow(
@@ -65,7 +70,12 @@ class _DialingSettingsScreenState extends State<DialingSettingsScreen> {
                       title: l10n.callButtonStyle,
                       anchor: _buttonKey,
                       value: prefs.callButtonStyle,
-                      labels: {'tint': l10n.callButtonTint, 'glyph': l10n.callButtonGlyph, 'lit': l10n.callButtonLit},
+                      labels: {
+                        'tint': l10n.callButtonTint,
+                        'glyph': l10n.callButtonGlyph,
+                        'lit': l10n.callButtonLit,
+                        'outline': l10n.callButtonOutline,
+                      },
                       onPick: prefs.setCallButtonStyle,
                     ),
                 ],
