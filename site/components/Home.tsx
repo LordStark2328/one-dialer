@@ -16,7 +16,7 @@ import { Stage } from "@/components/Stage";
 import { WhatsNew } from "@/components/WhatsNew";
 import { GROUP_URL, PLAY_URL, RELEASED, REPO_URL, TESTING_URL } from "@/app/links";
 import { DICTS, LANGS, type Lang, NAMES, alternates, fill, href } from "@/i18n";
-import { ARABIC, CYRILLIC } from "@/lib/t9";
+import { ARABIC, CYRILLIC, UKRAINIAN } from "@/lib/t9";
 
 export function homeMetadata(lang: Lang): Metadata {
   const t = DICTS[lang].meta;
@@ -178,7 +178,7 @@ export function Home({ lang }: { lang: Lang }) {
             </div>
           </div>
           <div data-rise className="lg:col-span-5">
-            <Keypad t={{ ...t.keypad, joinBeta: t.nav.joinBeta, play: t.play }} script={lang === "ru" ? CYRILLIC : lang === "ar" ? ARABIC : undefined} />
+            <Keypad t={{ ...t.keypad, joinBeta: t.nav.joinBeta, play: t.play }} script={lang === "ru" ? CYRILLIC : lang === "uk" ? UKRAINIAN : lang === "ar" ? ARABIC : undefined} />
           </div>
         </section>
 

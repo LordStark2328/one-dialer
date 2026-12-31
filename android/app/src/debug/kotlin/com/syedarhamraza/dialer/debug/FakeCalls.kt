@@ -13,6 +13,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Looper
+import android.os.SystemClock
 import android.view.Surface
 import android.telecom.Conference
 import android.telecom.Connection
@@ -33,7 +35,10 @@ import android.util.Log
  * Ring the phone:
  *   adb shell am broadcast -n com.syedarhamraza.onedialer/com.syedarhamraza.dialer.debug.FakeCallReceiver --es number 03001234567
  * (`--ez private true` for a hidden number, `--ez video true` for a carrier-style video call with a
- * moving test pattern, `--ez ask_video true` alone to have the latest call ask to switch to video.)
+ * moving test pattern, `--ez ask_video true` alone to have the latest call ask to switch to video,
+ * `--ei missed_after 5` for a caller who gives up after 5 seconds. With `--es slow end` the app is then
+ * too busy to handle the end before Telecom lets go of it, and with `--es slow start` the call is over
+ * before the app hears of it, as on slow phones.)
  * The first broadcast registers the line; enable it once with
  *   adb shell telecom set-phone-account-enabled com.syedarhamraza.onedialer/com.syedarhamraza.dialer.debug.FakeCallService fake 0
  */
@@ -55,6 +60,7 @@ class FakeCallService : ConnectionService() {
             askVideo = { video.receiveSessionModifyRequest(VideoProfile(VideoProfile.STATE_BIDIRECTIONAL)) }
             setInitializing()
             setRinging()
+            missedAfter?.let { giveUp(it * 1000L, slow) }
             live += this
             linkConferenceable()
         }
@@ -114,6 +120,30 @@ class FakeCallService : ConnectionService() {
         override fun onAbort() = end(DisconnectCause.OTHER)
         override fun onHold() = setOnHold()
         override fun onUnhold() = setActive()
+
+        /** The caller hangs up [after] ms. */
+        fun giveUp(after: Long, slow: String?) {
+            val main = Handler(Looper.getMainLooper())
+            if (slow == "start") {
+                // Past Telecom's 5 s wait for call screening, which needs this thread too.
+                Thread {
+                    SystemClock.sleep(7_000)
+                    setDisconnected(DisconnectCause(DisconnectCause.MISSED))
+                }.start()
+                main.post {
+                    SystemClock.sleep(8_000)
+                    Log.i(TAG, "Fake call missed")
+                }
+                main.postDelayed(::destroy, 12_000)
+            } else {
+                main.postDelayed({
+                    if (state != STATE_RINGING) return@postDelayed
+                    end(DisconnectCause.MISSED)
+                    if (slow == "end") SystemClock.sleep(4_000)
+                    Log.i(TAG, "Fake call missed")
+                }, after)
+            }
+        }
 
         private fun end(cause: Int) {
             video.stop()
@@ -270,6 +300,12 @@ class FakeCallService : ConnectionService() {
 
         /** The latest fake call asks to switch to video (`--ez ask_video true`). */
         var askVideo: (() -> Unit)? = null
+
+        /** The next fake call's caller gives up after this many seconds. */
+        var missedAfter: Int? = null
+
+        /** When the app is too busy during the next missed call: at its "start" or its "end". */
+        var slow: String? = null
         const val ACCOUNT_ID = "fake"
 
         fun handle(context: Context) =
@@ -285,6 +321,8 @@ class FakeCallReceiver : BroadcastReceiver() {
             FakeCallService.askVideo?.invoke() ?: Log.w(FakeCallService.TAG, "No fake call to ask from")
             return
         }
+        FakeCallService.missedAfter = intent.getIntExtra("missed_after", 0).takeIf { it > 0 }
+        FakeCallService.slow = intent.getStringExtra("slow")
         val telecom = context.getSystemService(TelecomManager::class.java)
         val handle = FakeCallService.handle(context)
         telecom.registerPhoneAccount(

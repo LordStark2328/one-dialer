@@ -82,7 +82,7 @@ Written to each language's AOSP Dialer and Contacts terms (glossaries in `docs/l
 | `importContactsMessage`, `deleteContactMessage`, `deleteContactsMessage`, `deleteCallsMessage` | Describe data being removed or saved. |
 | The call background page (`callBackground*`, `photoStyle*`, `buttonTint*`, `colour*`, `effects*Note`, `photoMoveHint`, `preview*`) | New in all four, and in Arabic and French: see the Italian notes under "Wording choices to confirm" for where each one shows. |
 | `mute`, `hold`, `addCall`, `speaker` | Under round in-call buttons: shortened (de Stumm, Halten, Hinzufügen; ru Без звука, Удержать, Добавить; es Silenciar, Retener, Añadir). |
-| Russian plurals (`deleteCallsTitle`, `contactsCount`, `recordingsSaved`, `autoDeleteDays`...) and `missed_calls` (`values-ru`) | one/few/many forms; 1 reads "1 вызов" rather than a number-less singular. |
+| Russian plurals (`deleteCallsTitle`, `contactsCount`, `recordingsSaved`, `autoDeleteDays`...) | one/few/many forms; 1 reads "1 вызов" rather than a number-less singular. |
 | Turkish messages with a name or number | Suffixes can't attach to a placeholder, so they are rephrased ("{name} silinsin mi?", "Kaldır: {item}", "Aramayı bitir: {name}"). Check they read naturally. |
 | `contactLabel` | Gendered relation labels (de Freund, Verwandter; es Hijo/a, Amigo/a; ru Друг, Родственник). |
 | `answerVerb`, `declineVerb`, `swipeUpHint`, `swipeUpDownHint` | Screen-reader hint built from a verb: de "um anzunehmen", tr "yanıtlamak için". |
@@ -94,6 +94,7 @@ Written to each language's AOSP Dialer and Contacts terms (glossaries in `docs/l
 | `callButtonLabels*`, `callScreenDetails*`, `proximitySensor*` | Call screen switches: "Proximity sensor" should match Android's own name in each language (de Annäherungssensor, ru Датчик приближения); the details subtitle lists what hides and that the timer stays. |
 | `simpleKeypad`, `keypadStyleButtons`, `keypadStyleSimple` | Settings › Keypad picker (ColorOS 17's Simple dial pad): keys on their button backgrounds (Buttons) or without them (Simple); `simpleKeypad` is the settings search name. The two labels sit under small phones, so keep them one short word; use the keypad term the other keypad strings use. |
 | `copiedNumbers`, `copiedNumbersNote`, `pasteAuto`, `pasteChip`, `pasteKey`, `pasteCopiedNumber`, `noCopiedNumber` | Settings › Keypad › Copied numbers: what the empty keypad does with a copied phone number. The three short names sit under small phones, three in a row, so they must stay very short, and the note must quote them as written. `pasteChip` is the small floating button above the keypad: de keeps "Chip", ru uses "Плашка", the others their word for a button; check it reads apart from `pasteKey`. `pasteCopiedNumber` is the button above the keypad, and what screen readers call the Paste key. |
+| `emptyCall`, `emptyCallSubtitle`, `emptyCallOutgoing`, `emptyCallLast` | Settings › Keypad, in all eight languages: which number the Call button fills in when it is pressed with nothing typed. The title says "Call button with no number" outside English, using the name `keypadSimButtons` gives the button. The two choices also show as a grey value beside the title, so keep them short: it and de leave out the word for call in "Last outgoing call". |
 | `pasteHideAfter`, `pasteHideAfterNote` | Same page: how long the chip or Paste key stays before hiding. The value beside the title is `secondsCount` or `autoDeleteNever`, so the title must read well with both ("10 seconds", "Never"); ru and tr say "auto-hide" for that reason. |
 | `hideAppCalls`, `showAppCalls` | Calls ⋮: leaves calls made in other apps (WhatsApp...) out of the list, or brings them back. The menu cuts off long labels, so every language but English says just "app calls" (ru: "from apps", like its blocked-calls item); hide or show must stay visible. |
 | `keypadLatinLetters` | Settings › Language switch, shown only in Russian: Latin letters (ABC) beside the Cyrillic ones on the keypad keys; ru "Показывать ABC на клавиатуре". |
@@ -111,8 +112,9 @@ Written to each language's AOSP Dialer and Contacts terms (glossaries in `docs/l
 | `community`, `joinDiscord`, `joinDiscordSubtitle` | Help & feedback › Community, in all five languages: the Discord row and why to join. Italian and German keep "Community" as the header. |
 | `feedbackBugBody` | Send feedback › Report a problem: the questions filled into the email, in all five languages. Keep them short and plain; each line is a question the person answers underneath. de uses du, tr siz. |
 | `ringPopupOff*`, `xiaomiPopupsOff*`, `xiaomiPopupsAsk` | Settings › Needs attention and the start-up prompt, in all five languages: `xiaomiPopupsAsk` quotes Xiaomi's Other permissions rows (Show on Lock screen, Display pop-up windows while running in the background), which must match MIUI/HyperOS's own names in each language. |
-| `answerInBanner`, `answerInBannerSubtitle` | Settings › Incoming calls (vivo, OPPO, OnePlus and realme on Android 16), in all five languages: "banner" must match the Banner option above it (`banner`), and the subtitle covers both vivo's island and ColorOS's Live Alerts without naming either. |
+| `answerInBanner`, `answerInBannerSubtitle` | Settings › Incoming calls (vivo, and OPPO/OnePlus/realme on Android 16), in all five languages: "banner" must match the Banner option above it (`banner`), and the subtitle covers both vivo's island and ColorOS's Live Alerts without naming either. |
 | `answerInBannerRealme` | Settings › Incoming calls, realme on Android 16 only, in all eight languages: the subtitle of Keep answered calls in the banner there, since only some realme models' Live Alerts accept other apps. "Live Alerts" is left in English; check what each language's realme UI calls it (Settings › Notifications) and use that name. de uses du, tr siz. |
+| `answerInBannerNoIsland` | Settings › Incoming calls, vivo on Android 15 and older only, in all eight languages: the subtitle of Keep answered calls in the banner there. An answered call stays as a notification, and tapping that opens the call screen; use the same words as `notifications` and `answerButtons` (Call screen). de uses du, tr siz. |
 | `photoMoveScale`, `photoRotate`, `photoReset`, `photoUseFailed` | Move and scale (contact photo and call background), in all eight languages: the page's name (a title on the call background's), the two small labels in its bottom bar (keep them to one short word), and the toast when the photo can't be read. `photoReset` undoes moving, zooming and turning. |
 | `reorderFavourites` | Contacts ⋮ menu row and its page title: puts the starred contacts in your own order; use the same word for favourites as `addToFavourites`. |
 | `couldNotDeleteContacts` | Contacts › delete: the toast when Android refuses to delete the selected contacts. Same wording as `couldNotDeleteCalls`, with contacts. |
@@ -132,7 +134,7 @@ Contributed by goalene24-sudo (issue #263, December 2026) for One Dialer's `app_
 | Not from the contributor: `keypadLatinLetters`, `couldNotDeleteContacts`, `reorderFavourites`, `swapVideos`, `whenToAnnounce`, `announceOn*`, `answerInBanner*`, `callButtonLabels*`, `callScreenDetails*`, `proximitySensor*`, `ringPopupOff*`, `xiaomiPopups*`, `supportThanksTitle`, `rateOnPlay`, `shareApp*`, `lagSuggestMessage`, `reduce`, `feedbackBugBody`, `joinDiscord*`, `androidSettings*`, `callRecordingSubtitle`, `blockAndFilterSubtitle`, `contactsSettingsSubtitle`, `simpleKeypad`, `keypadStyle*`, `private_contact` (`values-ar`) | Added to English after the contribution. `xiaomiPopupsAsk` quotes MIUI/HyperOS's Arabic Other permissions rows. |
 | Retranslated because the English changed: `incomingFootnote`, `systemFlashSubtitle`, `hideContactNumbersSubtitle`, `vibrateAnswerEnd`, `autoAnswer*`, `speakerDefaultSubtitle`, `displaySizeApp`, `displaySizeNavBar`, `splashIconSubtitle`, `navBarGlassSubtitle`, `answerButtonsSubtitle`, `incomingCallsSubtitle`, `answerEndCallsSubtitle`, `sectionBlocking`, `backUpRestoreSubtitle`, `restoreBackupSubtitle`, `backupFootnote`, `vipRingSubtitle`, `vipDndHint`, `quickCallingSubtitle`, `keypadSettingsSubtitle`, `blocklistSubtitle`, `allowlistSubtitle` | Short one-line rewrites; `backupFootnote` must stay accurate. |
 | Keypad letters (`keyLetters` in `lib/features/keypad/t9.dart`) | The keys print ETSI ES 202 130's Arabic layout (2 ب ت ث، 3 ا ء، 4 س ش ص ض، 5 د ذ ر ز، 6 ج ح خ، 7 ن ه و ي، 8 ف ق ك ل م، 9 ط ظ ع غ). Check it matches the phones Arabic speakers know. |
-| Plurals (`deleteCallsTitle`, `contactsCount`, `missed_calls`...) | zero/one/two/few/many/other; 3–10 take a plural noun, 11–99 a singular one. |
+| Plurals (`deleteCallsTitle`, `contactsCount`...) | zero/one/two/few/many/other; 3–10 take a plural noun, 11–99 a singular one. |
 
 ## French
 
@@ -148,18 +150,20 @@ Contributed by C.caillat (cedriccaillat-jpg, issue #282, December 2026) for One 
 
 ## Ukrainian
 
-Written for One Dialer's `app_uk.arb`, `values-uk/strings.xml` and One Recorder's `values-uk/strings.xml` in December 2026, machine-assisted. The website has no Ukrainian yet. Check in this order:
+Contributed by LordStark2328 (pull request #402) for One Dialer's `app_uk.arb`, `values-uk/strings.xml` and One Recorder's `values-uk/strings.xml` in December 2026, machine-assisted. The website has no Ukrainian yet. Check in this order:
 
 | Key | Why |
 | --- | --- |
 | `setupDisclosure`, `reportLagMessage`, `supportIntro` | Google Play prominent disclosure, what a lag report sends, and what Support says about data: must match the privacy policy and Android's Ukrainian permission names (Телефон, Журнали викликів, Контакти, Сповіщення). |
 | One Recorder: `consent_*`, `setup_consent` | Legal wording about recording consent. |
-| One Recorder: `setup_*`, `pair_*`, `hide_dev*`, `auto_pair_detail`, `stopped_*` | Name Android's Developer options rows (Параметри розробника, Налагодження через Wi-Fi, Номер складання, Підключити пристрій за допомогою коду, Завжди дозволяти в цій мережі, Дозволити обмежені налаштування) and ColorOS's switches: check them against a phone in Ukrainian. |
+| One Recorder: `setup_*`, `pair_*`, `hide_dev*`, `auto_pair_detail`, `stopped_*` | Name Android's Developer options rows (Параметри розробника, Налагодження через Wi-Fi, Номер складання, Підключати пристрій за допомогою коду підключення, Завжди дозволяти в цій мережі, Доступність, Дозволити налаштування з обмеженнями) and ColorOS's switches. They match AOSP 12 to 16 (Доступність is Спеціальні можливості on Android 12 and 13); check them against a phone maker's own Ukrainian. |
+| `systemFlashSubtitle` | Names Сповіщення and Доступність in the phone's settings. |
+| `answerInBannerNoIsland`, `emptyCall`, `emptyCallSubtitle`, `emptyCallOutgoing`, `emptyCallLast` | Added by the maintainer after the contributed translation, not by the contributor. |
 | `hold`, `onHold`, `mute`, `setAsDefault`, `keepUsing`, `discard`, `addToExistingContact`, `swipeUpToAnswer`, `swipeDownToAnswer`, `recordSetUpFirst`, `saveToPhone`, `block`, `moveToVault`, `switchToVoice`, `selectItems` | Kept short for their buttons and menus: Утримати, Утримується, Без звуку, Зробити основним, Залишити цю, Не зберігати, Додати до наявного, Проведіть угору, Проведіть униз, Запис (налаштуйте), Зберегти, Блокувати, Перемістити в сейф, Перейти на голосовий, Виберіть. |
 | `logRangFor` | "Пропущений (лунав 29 с)". |
 | `callBackgroundAurora`, `callBackgroundBloom`, `callBackgroundHaze`, `buttonTint*`, `colour*` | Names of looks and colours: Сяйво, Цвітіння, Серпанок. |
 | Keypad letters (`keyLetters` in `lib/features/keypad/t9.dart`) | 2 АБВГҐ, 3 ДЕЄЖЗ, 4 ИІЇЙКЛ, 5 МНОП, 6 РСТУ, 7 ФХЦЧ, 8 ШЩ, 9 ЬЮЯ. Check key 4 with Show ABC on keypad on. |
-| Plurals (`deleteCallsTitle`, `contactsCount`, `missed_calls`...) | one/few/many/other, like Russian. |
+| Plurals (`deleteCallsTitle`, `contactsCount`...) | one/few/many/other, like Russian. |
 
 ## Arabic (website)
 
@@ -185,3 +189,15 @@ Written for One Dialer's `app_uk.arb`, `values-uk/strings.xml` and One Recorder'
 | `recorder.sections` both, trouble | Name Android's Developer options rows (Options pour les développeurs, Débogage sans fil, Numéro de build, Associer l'appareil avec un code d'association, Infos sur l'appli › Autoriser les paramètres restreints) and One Recorder's own labels (Enregistrer les deux voix, Prêt, Démarrer, Associer automatiquement, Saisir le code, Batterie : sans restriction); they must match Android's French Settings and One Recorder's `values-fr`. |
 | `stage.headline` ("Les appels, en verre.") and `screens` titles | Giant words on the first screen. |
 | `join.group.text`, `join.tester.text`, `faq` "Quitter le programme" | Quote Google Groups' and Play's French buttons (Rejoindre le groupe, Devenir testeur, Télécharger sur Google Play); check what those pages really say in French. |
+
+## Ukrainian (website)
+
+`site/i18n/uk.ts`, written to the app terms of the contributed `app_uk.arb` (LordStark2328, pull request #402), not yet checked by a native speaker. Check in this order:
+
+| Key | Why |
+| --- | --- |
+| `safety`, `meta.safety*`, `footer.safety`, the FAQ's "Чи безпечний One Dialer?", the "ask-ai" section | The safety page. Claims about permissions and data must stay exact and match the privacy policy; check Android's Ukrainian Settings path (Налаштування › Додатки › One Dialer › Дозволи) and Play's Ukrainian name for "Data safety" (Безпека даних). The AI prompt should read like something a person would type; keep its file paths and the link exactly as they are. |
+| `recorder.sections` privacy and legal ("Правове застереження"), `recorder.cons` | Legal wording about recording consent. |
+| `recorder.sections` both, trouble | Name Android's settings (Параметри розробника, Налагодження через Wi-Fi, Налагодження USB, Номер складання, Підключати пристрій за допомогою коду підключення, Доступність, Дозволити налаштування з обмеженнями, Дозволити з цього джерела, Місцезнаходження; taken from AOSP 13 to 16) and One Recorder's own labels (Запис обох сторін, Готово, Запустити службу запису, Підключати автоматично, Ввести код, Акумулятор: без обмежень); they must match One Recorder's `values-uk`. |
+| `stage.headline` ("Дзвінки, у склі.") and `screens` titles | Giant words on the first screen. |
+| `play`, `join.group.text`, `join.tester.text`, `faq` "Як вийти з бети?" | Quote Google Groups' and Play's Ukrainian buttons (Завантажити з Google Play, Приєднатися до групи, Стати тестувальником); check what those pages really say in Ukrainian. |

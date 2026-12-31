@@ -1218,6 +1218,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo funciona si las Live Alerts del teléfono admiten otras apps y están activadas para One Dialer';
 
   @override
+  String get answerInBannerNoIsland =>
+      'La llamada queda en las notificaciones; tócala para abrir la pantalla de llamada';
+
+  @override
   String get fullScreen => 'Pantalla completa';
 
   @override
@@ -2524,6 +2528,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get keypadSimButtonsOneSim => 'Solo en teléfonos con dos SIM';
+
+  @override
+  String get emptyCall => 'Botón de llamada sin número';
+
+  @override
+  String get emptyCallSubtitle => 'Escribe este número';
+
+  @override
+  String get emptyCallOutgoing => 'Última llamada saliente';
+
+  @override
+  String get emptyCallLast => 'Última llamada';
 
   @override
   String get simpleKeypad => 'Teclado simple';

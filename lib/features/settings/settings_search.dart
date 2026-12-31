@@ -122,7 +122,7 @@ List<SettingsEntry> settingsIndex(AppLocalizations l10n, {bool recorder = false,
     l10n.keypadSettings,
     page(const KeypadSettingsScreen()),
     subtitle: l10n.keypadSettingsSubtitle,
-    rows: [l10n.keypadSimButtons, l10n.simpleKeypad],
+    rows: [l10n.keypadSimButtons, l10n.simpleKeypad, l10n.emptyCall],
   );
   entries.add(SettingsEntry(l10n.copiedNumbers, '$making › ${l10n.keypadSettings}', page(const CopiedNumbersScreen())));
   if (DialerPrefs.instance.keypadPaste.value != 'auto') {

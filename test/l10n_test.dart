@@ -10,6 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   Map<String, dynamic> arb(String locale) =>
       jsonDecode(File('lib/l10n/app_$locale.arb').readAsStringSync()) as Map<String, dynamic>;
+  Set<String?> androidStrings(String folder) => RegExp(r'<(?:string|plurals|string-array) name="(\w+)"')
+      .allMatches(File('android/app/src/main/res/$folder/strings.xml').readAsStringSync())
+      .map((m) => m[1])
+      .toSet();
 
   final template = arb('en');
   final keys = template.keys.where((k) => !k.startsWith('@')).toSet();
@@ -34,7 +38,8 @@ void main() {
     });
 
     test('$locale has the Android notification strings', () {
-      expect(File('android/app/src/main/res/values-$locale/strings.xml').existsSync(), isTrue);
+      // A string English no longer has fails the release build's lint, which CI's debug build never runs.
+      expect(androidStrings('values-$locale'), androidStrings('values'));
     });
   }
 

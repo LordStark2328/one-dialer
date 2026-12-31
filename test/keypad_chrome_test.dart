@@ -302,6 +302,7 @@ void main() {
     phone.success({'calls': <Object?>[]});
     await tester.pumpAndSettle();
     expect(find.byTooltip('Return to call'), findsNothing);
+    await tester.pump(const Duration(seconds: 4)); // Calls looks for the ended call a few times
   });
 
   testWidgets('the menu grows from its button, runs an item, and closes on Back', (tester) async {

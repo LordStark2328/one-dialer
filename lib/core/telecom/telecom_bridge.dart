@@ -366,6 +366,11 @@ class TelecomBridge {
   Future<List<Map<Object?, Object?>>> getCallLog() async =>
       await _callLog.invokeListMethod<Map<Object?, Object?>>('getCallLog') ?? const [];
 
+  /// What a list that goes up to call [id], of [count] in all, is missing: `rows`, the newest 50 calls,
+  /// and `ids`, every call's. Null when nothing was logged or deleted. Quick even where [getCallLog] is slow.
+  Future<Map<String, Object?>?> getNewestCalls(int id, int count) =>
+      _methods.invokeMapMethod<String, Object?>('getNewestCalls', {'id': id, 'count': count});
+
   /// Every contact, sorted by name: `[id, displayName, first, middle, last, starred,
   /// [[number, label, customLabel, isPrimary]], ["type|name"], photoId, lastUpdated]` (`ContactsSource.kt`), as JSON.
   Future<Uint8List> getContacts() async => await _data.invokeMethod<Uint8List>('getContacts') ?? utf8.encode('[]');
@@ -383,8 +388,8 @@ class TelecomBridge {
 
   Future<void> deleteCalls(List<int> ids) => _methods.invokeMethod('deleteCalls', {'ids': ids});
 
-  /// Marks missed calls seen and clears the missed-call notification.
-  Future<void> markMissedRead() => _methods.invokeMethod('markMissedRead');
+  /// Marks missed calls seen and clears the missed-call notification; how many it marked.
+  Future<int> markMissedRead() async => await _methods.invokeMethod<int>('markMissedRead') ?? 0;
 
   // Calls
   /// Calls [number], on the SIM with [simId] if given (otherwise Android's default or its own picker);

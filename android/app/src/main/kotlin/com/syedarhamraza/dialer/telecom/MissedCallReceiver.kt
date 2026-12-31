@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.text.format.DateUtils
 import com.syedarhamraza.dialer.MainActivity
 import com.syedarhamraza.dialer.AppLanguage
@@ -33,21 +34,43 @@ class MissedCallReceiver : BroadcastReceiver() {
     }
 }
 
+/** Missed calls shown at once: Android refuses an app's 51st notification, and the next ringing call needs one. */
+private const val MAX_CARDS = 20
+
+/**
+ * What to change so each of the [unseen] missed calls (call log ids, newest first) has its own card:
+ * the calls to post, oldest first so the newest ends up on top, and the [shown] tags to take down.
+ */
+internal fun missedCards(unseen: List<Long>, shown: List<String?>): Pair<List<Long>, List<String?>> {
+    val wanted = unseen.take(MAX_CARDS)
+    val tags = wanted.map { it.toString() }
+    return wanted.filter { it.toString() !in shown }.reversed() to shown.filter { it !in tags }
+}
+
 object MissedCallNotifier {
     private const val CHANNEL = "missed_calls"
-    private const val ID = 2
+    private const val ID = 2 // with the call's log id as the tag
 
-    /** Shows (or clears) the notification to match the unseen missed calls in the call log. */
+    /** Matches the notifications, one per call, and the icon's badge to the unseen missed calls in the call log. */
     fun update(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
         val missed = runCatching { CallLogSource.unseenMissed(context) }.getOrDefault(emptyList())
-        if (missed.isEmpty()) return manager.cancel(ID)
-
-        val res = AppLanguage.localized(context).resources
+        val (new, gone) = missedCards(missed.map { it.id }, shown(manager))
+        gone.forEach { manager.cancel(it, ID) }
+        badge(context, missed.size)
+        if (new.isEmpty()) return
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, res.getString(R.string.channel_missed), NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel(
+                CHANNEL, AppLanguage.localized(context).getString(R.string.channel_missed), NotificationManager.IMPORTANCE_DEFAULT,
+            )
         )
-        val (number, shown, date) = missed.first()
+        new.forEach { id -> post(context, manager, missed.first { it.id == id }) }
+    }
+
+    private fun post(context: Context, manager: NotificationManager, call: CallLogSource.Missed) {
+        val res = AppLanguage.localized(context).resources
+        val (id, number, shown, date) = call
+        val tag = id.toString()
         val caller = shown.ifBlank { res.getString(R.string.unknown) }
         val open = PendingIntent.getActivity(
             context, 0, MainActivity.openRecentsIntent(context),
@@ -61,27 +84,45 @@ object MissedCallNotifier {
             .setContentIntent(open)
             .setDeleteIntent(
                 PendingIntent.getBroadcast(
-                    context, 3,
-                    Intent(context, CallActionReceiver::class.java).setAction(CallActionReceiver.ACTION_MISSED_DISMISSED),
+                    context, id.toInt(),
+                    Intent(context, CallActionReceiver::class.java).setAction(CallActionReceiver.ACTION_MISSED_DISMISSED)
+                        .putExtra(CallActionReceiver.EXTRA_LOG_ID, id),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 )
             )
             .setAutoCancel(true)
-            .setNumber(missed.size)
+            // Its own group, or Android 15 and older stack them. Android 16 always does, one line per call.
+            .setGroup(tag)
+            .setOnlyAlertOnce(true) // Telecom can ask twice at once
             .setWhen(date)
             .setShowWhen(true)
-
-        if (missed.size == 1) {
-            builder.setContentTitle(res.getString(R.string.missed_call)).setContentText("$caller · ${time(context, date)}")
-            if (number.isNotBlank()) {
-                builder.addAction(action(context, res.getString(R.string.call_back), Intent(Intent.ACTION_CALL, Uri.fromParts("tel", number, null)), 1))
-                builder.addAction(action(context, res.getString(R.string.message), Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", number, null)), 2))
-            }
-        } else {
-            builder.setContentTitle(res.getQuantityString(R.plurals.missed_calls, missed.size, missed.size))
-                .setContentText(res.getString(R.string.missed_latest, "$caller · ${time(context, date)}"))
+            .setContentTitle(res.getString(R.string.missed_call))
+            .setContentText("$caller · ${time(context, date)}")
+        if (number.isNotBlank()) {
+            builder.addAction(action(context, res.getString(R.string.call_back), Intent(Intent.ACTION_CALL, Uri.fromParts("tel", number, null)), 1))
+            builder.addAction(action(context, res.getString(R.string.message), Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", number, null)), 2))
         }
-        manager.notify(ID, builder.build())
+        manager.notify(tag, ID, builder.build())
+    }
+
+    /** One call's notification was swiped away: it's seen, the others aren't. */
+    fun dismissed(context: Context, id: Long?) {
+        CallLogSource.markMissedRead(context, id)
+        badge(context, shown(context.getSystemService(NotificationManager::class.java)).size)
+    }
+
+    private fun shown(manager: NotificationManager): List<String?> = manager.activeNotifications.filter { it.id == ID }.map { it.tag }
+
+    /** Other launchers count the notifications; vivo's shows the number it's told, once its icon badge is allowed in Settings. */
+    private fun badge(context: Context, count: Int) {
+        if (!Build.MANUFACTURER.equals("vivo", ignoreCase = true)) return
+        context.sendBroadcast(
+            Intent("launcher.action.CHANGE_APPLICATION_NOTIFICATION_NUM")
+                .addFlags(0x01000000) // FLAG_RECEIVER_INCLUDE_BACKGROUND, which vivo asks for and Android hides
+                .putExtra("packageName", context.packageName)
+                .putExtra("className", context.packageManager.getLaunchIntentForPackage(context.packageName)?.component?.className)
+                .putExtra("notificationNum", count),
+        )
     }
 
     /** When the call came in, in the text too: vivo's shade hides the notification's own time. */
@@ -91,7 +132,11 @@ object MissedCallNotifier {
         else DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH,
     )
 
-    fun cancel(context: Context) = context.getSystemService(NotificationManager::class.java).cancel(ID)
+    fun cancel(context: Context) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        shown(manager).forEach { manager.cancel(it, ID) }
+        badge(context, 0)
+    }
 
     private fun action(context: Context, title: String, intent: Intent, requestCode: Int): Notification.Action {
         val pending = PendingIntent.getActivity(

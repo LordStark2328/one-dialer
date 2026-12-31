@@ -20,6 +20,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Android 16 Live Updates: lets skins like OriginOS put the ringing call in their island -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <!-- vivo's launcher: the missed calls' number on the icon. No other phone knows it. -->
+    <uses-permission android:name="com.vivo.notification.permission.BADGE_ICON" />
     <!-- VIP calls ring on Silent: leaving Silent is a Do Not Disturb change (the user grants access). -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Proximity sensor turns the screen off at the ear during calls -->

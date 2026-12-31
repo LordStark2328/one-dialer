@@ -295,6 +295,32 @@ void main() {
     expect(tester.getRect(find.text('Message')).bottom, lessThan(900 - 80));
   });
 
+  testWidgets('scrolled down with a menu open, a new call leaves the rows and the menu where they are', (tester) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    CallLogEntry other(int i) => call(i, '0300 12345${10 + i}');
+    repo.calls.value = [for (var i = 60; i > 0; i--) other(i)];
+    await open(tester);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -1500));
+    await tester.pumpAndSettle();
+    final rows = find.byTooltip('Call');
+    // The first row wholly on screen, under the header: its menu makes it the tallest one there.
+    final top = [for (var i = 0; i < rows.evaluate().length; i++) rows.at(i)]
+        .firstWhere((r) => tester.getRect(r).top > 60);
+    await tester.tapAt(Offset(200, tester.getCenter(top).dy));
+    await tester.pumpAndSettle();
+    // Up until that row is the topmost of the list.
+    await tester.drag(find.byType(CustomScrollView), Offset(0, -tester.getRect(top).top - 40));
+    await tester.pumpAndSettle();
+    final before = tester.getTopLeft(find.text('Message')).dy;
+    repo.calls.value = [other(62), other(61), ...repo.calls.value];
+    await tester.pump();
+    expect(tester.getTopLeft(find.text('Message')).dy, moreOrLessEquals(before, epsilon: 1));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Message')).dy, moreOrLessEquals(before, epsilon: 1));
+  });
+
   testWidgets('swipe to call still works on the row', (tester) async {
     prefs.swipeToCall.value = true;
     repo.calls.value = [call(1, '111')];

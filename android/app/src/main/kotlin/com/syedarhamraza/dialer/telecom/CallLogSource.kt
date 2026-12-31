@@ -15,6 +15,9 @@ import kotlin.math.abs
 object CallLogSource {
     private const val LIMIT = 500
 
+    /** How many calls [newest] reads: more than anyone misses between two looks, and quick on any phone. */
+    private const val NEWEST = 50
+
     private val PROJECTION = arrayOf(
         Calls._ID, Calls.NUMBER, Calls.CACHED_NAME, Calls.TYPE, Calls.DATE, Calls.DURATION,
         Calls.PHONE_ACCOUNT_COMPONENT_NAME, Calls.PHONE_ACCOUNT_ID, Calls.NUMBER_PRESENTATION, Calls.NEW, Calls.FEATURES,
@@ -37,9 +40,12 @@ object CallLogSource {
      * Ids of the ordinary call log. Android hides apps' shared calls from it, so a row of
      * [readUri] missing here is an app's call; every other row is left as it always was.
      */
-    private fun ordinaryIds(context: Context): Set<Long> {
-        val ids = mutableSetOf<Long>()
-        context.contentResolver.query(Calls.CONTENT_URI, arrayOf(Calls._ID), null, null, null)
+    private fun ordinaryIds(context: Context): Set<Long> = ids(context, Calls.CONTENT_URI).toSet()
+
+    /** Every row's id in [uri], the last logged first. */
+    private fun ids(context: Context, uri: Uri): List<Long> {
+        val ids = mutableListOf<Long>()
+        context.contentResolver.query(uri, arrayOf(Calls._ID), null, null, "${Calls._ID} DESC")
             ?.use { c -> while (c.moveToNext()) ids += c.getLong(0) }
         return ids
     }
@@ -133,6 +139,29 @@ object CallLogSource {
     fun query(context: Context): List<Map<String, Any?>> {
         fixBlocked(context)
         Vault.sweepCallLog(context)
+        NumberDisplay.refresh(context)
+        return rows(context, readUri)
+    }
+
+    /**
+     * What a list that goes up to call [id], of [count] in all, is missing: the [NEWEST] calls, and every
+     * call's id so it can drop the ones since deleted. Null when nothing was logged or deleted. Answers in
+     * milliseconds where [query] takes seconds on some phones, since it reads few whole rows.
+     */
+    fun newest(context: Context, id: Long, count: Int): Map<String, Any?>? {
+        fixBlocked(context)
+        Vault.sweepCallLog(context)
+        // The ids first: a call logged between the two reads is then extra in the rows, never lost.
+        val ids = ids(context, readUri)
+        if (ids.size == count && (ids.firstOrNull() ?: 0L) == id) return null
+        NumberDisplay.refreshOnce(context)
+        // The provider only takes a limit from the address: it ignores the one [rows] asks for.
+        val uri = readUri.buildUpon().appendQueryParameter(Calls.LIMIT_PARAM_KEY, "$NEWEST").build()
+        return mapOf("ids" to ids.toLongArray(), "rows" to rows(context, uri, NEWEST))
+    }
+
+    /** The first [max] calls of [uri], newest first. */
+    private fun rows(context: Context, uri: Uri, max: Int = Int.MAX_VALUE): List<Map<String, Any?>> {
         val args = Bundle().apply {
             putStringArray(android.content.ContentResolver.QUERY_ARG_SORT_COLUMNS, arrayOf(Calls.DATE))
             putInt(
@@ -142,14 +171,12 @@ object CallLogSource {
             putInt(android.content.ContentResolver.QUERY_ARG_LIMIT, LIMIT)
         }
         val rows = mutableListOf<Map<String, Any?>>()
-        val uri = readUri
-        val ordinary = if (uri == Calls.CONTENT_URI) null else ordinaryIds(context)
+        val ordinary = if (readUri == Calls.CONTENT_URI) null else ordinaryIds(context)
         val labels = mutableMapOf<String, String?>()
         val vonrTimes = context.getSharedPreferences(VONR_FILE, Context.MODE_PRIVATE).all.keys.mapNotNull { it.toLongOrNull() }
         val networkNames = NetworkNames.all(context)
-        NumberDisplay.refresh(context)
         context.contentResolver.query(uri, PROJECTION, args, null)?.use { c ->
-            while (c.moveToNext()) {
+            while (rows.size < max && c.moveToNext()) {
                 val component = c.getString(6)
                 val accountId = c.getString(7)
                 val pkg = component?.takeIf { ordinary != null && c.getLong(0) !in ordinary }
@@ -205,25 +232,20 @@ object CallLogSource {
         )
     }
 
-    /** The log's newest row and row count: what a call being logged or deleted changes. */
-    fun shape(context: Context): Pair<Long, Int> =
-        context.contentResolver.query(readUri, arrayOf(Calls._ID), null, null, "${Calls._ID} DESC")?.use { c ->
-            (if (c.moveToFirst()) c.getLong(0) else 0L) to c.count
-        } ?: (0L to 0)
-
-    /** Marks missed calls as seen, like opening Recents does in Samsung's dialer; how many it marked. */
-    fun markMissedRead(context: Context): Int {
+    /** Marks missed calls as seen, like opening Recents does in Samsung's dialer, or only the one with [id]; how many it marked. */
+    fun markMissedRead(context: Context, id: Long? = null): Int {
         val values = ContentValues().apply {
             put(Calls.NEW, 0)
             put(Calls.IS_READ, 1)
         }
         return context.contentResolver.update(
-            Calls.CONTENT_URI, values, "${Calls.TYPE} = ? AND ${Calls.NEW} = 1", arrayOf(Calls.MISSED_TYPE.toString()),
+            Calls.CONTENT_URI, values, "${Calls.TYPE} = ? AND ${Calls.NEW} = 1" + (id?.let { " AND ${Calls._ID} = $it" } ?: ""),
+            arrayOf(Calls.MISSED_TYPE.toString()),
         )
     }
 
     /** [caller]: who it was, as Recents shows them; blank when hidden. */
-    data class Missed(val number: String, val caller: String, val date: Long)
+    data class Missed(val id: Long, val number: String, val caller: String, val date: Long)
 
     /** Unseen missed calls, newest first. */
     fun unseenMissed(context: Context): List<Missed> {
@@ -234,7 +256,7 @@ object CallLogSource {
         NumberDisplay.refresh(context)
         context.contentResolver.query(
             readUri,
-            arrayOf(Calls.NUMBER, Calls.CACHED_NAME, Calls.DATE, Calls.PHONE_ACCOUNT_COMPONENT_NAME, Calls.PHONE_ACCOUNT_ID, Calls.NUMBER_PRESENTATION),
+            arrayOf(Calls.NUMBER, Calls.CACHED_NAME, Calls.DATE, Calls.PHONE_ACCOUNT_COMPONENT_NAME, Calls.PHONE_ACCOUNT_ID, Calls.NUMBER_PRESENTATION, Calls._ID),
             "${Calls.TYPE} = ? AND ${Calls.NEW} = 1",
             arrayOf(Calls.MISSED_TYPE.toString()),
             "${Calls.DATE} DESC",
@@ -244,7 +266,7 @@ object CallLogSource {
                 // Just logged, so the contact's name is still current.
                 val caller = c.getString(1)?.takeIf { it.isNotBlank() }
                     ?: if (c.getInt(5) == Calls.PRESENTATION_ALLOWED) networkNames[NumberKey.of(number)] ?: number else ""
-                out += Missed(number, NetworkNames.shown(context, caller, "${c.getString(3)}|${c.getString(4)}"), c.getLong(2))
+                out += Missed(c.getLong(6), number, NetworkNames.shown(context, caller, "${c.getString(3)}|${c.getString(4)}"), c.getLong(2))
             }
         }
         return out

@@ -24,15 +24,6 @@
     <string name="speaker_off">إيقاف مكبّر الصوت</string>
     <string name="missed_call">مكالمة فائتة</string>
     <string name="private_contact">جهة اتصال خاصة</string>
-    <plurals name="missed_calls">
-        <item quantity="zero">لا توجد مكالمات فائتة</item>
-        <item quantity="one">مكالمة فائتة واحدة</item>
-        <item quantity="two">مكالمتان فائتتان</item>
-        <item quantity="few">%d مكالمات فائتة</item>
-        <item quantity="many">%d مكالمة فائتة</item>
-        <item quantity="other">%d مكالمة فائتة</item>
-    </plurals>
-    <string name="missed_latest">الأحدث: %1$s</string>
     <string name="call_back">معاودة الاتصال</string>
     <string name="message">رسالة</string>
     <!-- Android's default quick responses (Settings › Quick decline messages until edited). -->

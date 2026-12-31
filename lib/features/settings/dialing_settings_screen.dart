@@ -230,6 +230,7 @@ class KeypadSettingsScreen extends StatefulWidget {
 
 class _KeypadSettingsScreenState extends State<KeypadSettingsScreen> {
   List<SimCard> _sims = const [];
+  final _emptyCallKey = GlobalKey();
 
   /// [DialerPrefs.simpleKeypad] as the picker's value; only this page changes it.
   final _style = ValueNotifier(DialerPrefs.instance.simpleKeypad.value ? 'simple' : 'buttons');
@@ -282,6 +283,15 @@ class _KeypadSettingsScreenState extends State<KeypadSettingsScreen> {
                 prefs.setKeypadSimButtons,
                 subtitle: dual ? l10n.keypadSimButtonsSubtitle : l10n.keypadSimButtonsOneSim,
                 enabled: dual,
+              ),
+              choiceRow(
+                context,
+                title: l10n.emptyCall,
+                subtitle: l10n.emptyCallSubtitle,
+                anchor: _emptyCallKey,
+                value: prefs.emptyCall,
+                labels: {'outgoing': l10n.emptyCallOutgoing, 'last': l10n.emptyCallLast},
+                onPick: prefs.setEmptyCall,
               ),
               OneUIGroupItem(
                 title: l10n.copiedNumbers,

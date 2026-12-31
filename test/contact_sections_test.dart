@@ -1,5 +1,4 @@
 import 'package:dialer/core/contacts/contacts_repository.dart';
-import 'package:dialer/core/contacts/letter_order.dart';
 import 'package:dialer/features/contacts/contact_sections.dart';
 
 import 'package:dialer/widgets/letter_avatar.dart';
@@ -19,20 +18,23 @@ void main() {
     expect(s.last.$2.single.name, '123 Taxi');
   });
 
-  test('Cyrillic names get their own sections, in alphabetical order', () {
-    final s = sectionContacts([
-      for (final n in ['Яна', 'Іван', 'Ірина', 'Єва', 'Ґалина', 'Борис', 'Їжак', 'Адам', 'Bob', '1']) c(n),
-    ]);
-    expect([for (final (l, _) in s) l], ['B', 'А', 'Б', 'Ґ', 'Є', 'І', 'Ї', 'Я', '#']);
-    expect(s[5].$2.map((x) => x.name), ['Іван', 'Ірина']);
+  test('Russian and Ukrainian names have their own letters, between A–Z and Arabic', () {
+    final names = [
+      '123 Taxi', 'Яна', 'Їжак', 'عمر', 'Іван', 'Ґалаґан', 'Йосип', 'Zara', 'Євген', 'Ёлка', 'Жанна', //
+      'Гриценко', 'Денис', 'Егор', 'Инна', 'Adam', 'Ђорђе',
+    ];
+    final s = sectionContacts([for (final n in names) c(n)]);
+    expect([for (final (l, _) in s) l].join(' '), 'A Z Г Ґ Д Е Ё Є Ж И І Ї Й Я ع #');
+    expect(s.last.$2.map((x) => x.name), ['123 Taxi', 'Ђорђе']); // letters of other languages
   });
 
-  test('names sort in Ukrainian order, not by character code', () {
-    final names = ['яна', 'їжак', 'іван', 'євген', 'ґалина', 'йосип', 'зоя', 'дмитро', 'гліб', 'bob', 'віра']
-      ..sort(compareNames);
-    expect(names, ['bob', 'віра', 'гліб', 'ґалина', 'дмитро', 'євген', 'зоя', 'іван', 'їжак', 'йосип', 'яна']);
-    expect(compareNames('іван', 'іван петро'), lessThan(0));
-    expect(compareNames('ali', 'ali'), 0);
+  test('names sort by the Russian and Ukrainian alphabets, and others as before', () {
+    List<String> sorted(List<String> names) => names..sort(compareNames);
+    expect(sorted(['дяченко', 'дмитро', 'діана', 'денис', 'дина']), ['денис', 'дина', 'діана', 'дмитро', 'дяченко']);
+    expect(sorted(['яна', 'їжак', 'іван', 'ігор', 'инна', 'йосип']), ['инна', 'іван', 'ігор', 'їжак', 'йосип', 'яна']);
+    expect(sorted(['алёна', 'алена', 'алжан', 'але']), ['але', 'алена', 'алёна', 'алжан']);
+    final others = ['zara', 'ali', 'al', 'عمر', '123 taxi', 'émile', 'яна', 'адам', ''];
+    expect(sorted([...others]), [...others]..sort());
   });
 
   test('favourites follow the saved order, new ones after by name, missing ids skipped', () {

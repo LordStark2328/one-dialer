@@ -63,6 +63,12 @@ object RingWatch {
         silenced = true
     }
 
+    /**
+     * Answered from the banner: a call takes a moment to connect, and the banner must not come back
+     * under it meanwhile. If it still rings after a whole wait, the answer didn't take.
+     */
+    fun answered() = lookAgain()
+
     private fun lookAgain() {
         handler.removeCallbacks(look)
         handler.postDelayed(look, EVERY_MS)

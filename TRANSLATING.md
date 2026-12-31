@@ -110,7 +110,7 @@ If you like, you'll be credited by the name you gave, in the README's [Translati
 
 ## Already translated
 
-English, Italian, Russian, Spanish, Turkish and German are in the app. The Italian was checked by hand; the other four were machine-assisted and wait for a native speaker ([docs/l10n-review.md](docs/l10n-review.md) lists what to look at first). Fixing a language that's already there is as welcome as adding a new one: open an issue, or send the corrected file.
+English, Italian, Russian, Spanish, Turkish, German, Arabic, French and Ukrainian are in the app. The Italian was checked by hand; the others still have text waiting for a native speaker ([docs/l10n-review.md](docs/l10n-review.md) lists what to look at first). Fixing a language that's already there is as welcome as adding a new one: open an issue, or send the corrected file.
 
 The website has its own text too: one file per language in [`site/i18n/`](site/i18n/), with `en.ts` as the English to translate from.
 

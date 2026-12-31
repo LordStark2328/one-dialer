@@ -84,6 +84,7 @@ void reportChoices() {
   for (final (key, choice) in [
     ('paste_mode', prefs.keypadPaste),
     ('paste_hide', prefs.pasteHide),
+    ('empty_call', prefs.emptyCall),
     ('hide_app_calls', prefs.hideAppCalls),
     ('effects_level', prefs.visualEffects),
   ]) {

@@ -19,7 +19,8 @@ class CallActionReceiver : BroadcastReceiver() {
             Thread {
                 try {
                     // Swiped after the app lost call-log access (no longer the default dialer): nothing to mark.
-                    runCatching { CallLogSource.markMissedRead(context) }
+                    val id = intent.getLongExtra(EXTRA_LOG_ID, -1).takeIf { it >= 0 }
+                    runCatching { MissedCallNotifier.dismissed(context, id) }
                 } finally {
                     result.finish()
                 }
@@ -50,7 +51,10 @@ class CallActionReceiver : BroadcastReceiver() {
         when (intent.action) {
             // vivo's island card, or the banner while unlocked: the call carries on in the
             // ongoing notification, no call screen.
-            ACTION_ANSWER_IN_ISLAND -> call.answer(VideoProfile.STATE_AUDIO_ONLY)
+            ACTION_ANSWER_IN_ISLAND -> {
+                call.answer(VideoProfile.STATE_AUDIO_ONLY)
+                RingWatch.answered()
+            }
             ACTION_DECLINE -> call.reject(false, null)
             ACTION_HANG_UP -> call.disconnect()
             ACTION_SPEAKER -> CallManager.service?.let {
@@ -71,6 +75,7 @@ class CallActionReceiver : BroadcastReceiver() {
         const val ACTION_OPEN = "com.syedarhamraza.dialer.OPEN_CALL"
         const val ACTION_MISSED_DISMISSED = "com.syedarhamraza.dialer.MISSED_DISMISSED"
         const val EXTRA_CALL_ID = "call_id"
+        const val EXTRA_LOG_ID = "log_id"
         private const val TAG = "CallActionReceiver"
 
         /**

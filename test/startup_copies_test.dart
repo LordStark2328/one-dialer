@@ -73,6 +73,46 @@ void main() {
     expect((saved.first as Map)['id'], 0);
   });
 
+  test('a call logged since the saved copy is on top of it before the whole log is read', () async {
+    final log = CallLogRepository.instance;
+    log.calls.value = const [];
+    log.loaded.value = false;
+    await File('${dir.path}/call_log.json')
+        .writeAsString(jsonEncode([call(2, '0300 1234567'), call(3, '0300 1234567')]));
+    answer('com.syedarhamraza.dialer/telecom', (c) {
+      if (c.method != 'getNewestCalls') return null;
+      return {
+        'ids': [4, 3, 2],
+        'rows': [
+          call(4, '0300 7654321')..['date'] = DateTime(2026, 2, 1).millisecondsSinceEpoch,
+          call(2, '0300 1234567'),
+        ],
+      };
+    });
+    await log.preloadCached();
+    await log.refresh();
+    expect(log.calls.value.map((c) => c.id), [4, 2, 3]);
+
+    // The vault takes a call: the copy the next cold start opens on loses it too.
+    answer(
+      'com.syedarhamraza.dialer/telecom',
+      (c) => c.method == 'getNewestCalls'
+          ? {
+              'ids': [4, 3],
+              'rows': [call(4, '0300 7654321')],
+            }
+          : null,
+    );
+    await log.refresh();
+    final file = File('${dir.path}/call_log.json');
+    for (var tries = 0; tries < 50 && !file.readAsStringSync().endsWith(']'); tries++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 100)); // the second write follows the first
+    expect([for (final row in jsonDecode(file.readAsStringSync()) as List) (row as Map)['id']], [4, 3]);
+    answer('com.syedarhamraza.dialer/telecom', (_) => null);
+  });
+
   test('the newest callers have their name, photo and block before the contacts are read', () async {
     access('granted');
     CallLogRepository.instance.calls.value = [CallLogEntry.fromMap(call(1, '+92 300 1234567'))];

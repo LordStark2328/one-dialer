@@ -1019,6 +1019,16 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a call nobody answered closes without a summary', (tester) async {
+    await open(tester);
+    await emit(tester, [call('ringing')]);
+    // What Android sends for it now: no "Call ended" over the lock screen while this one closes.
+    await emit(tester, []);
+    expect(find.textContaining('Call ended'), findsNothing);
+    expect(find.textContaining('Missed'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('dialing, held calls, capabilities and selected controls reflect Telecom state', (tester) async {
     await open(tester);
     await emit(tester, [call('dialing')]);

@@ -24,11 +24,6 @@
     <string name="speaker_off">Speaker off</string>
     <string name="missed_call">Missed call</string>
     <string name="private_contact">Private contact</string>
-    <plurals name="missed_calls">
-        <item quantity="one">%d missed call</item>
-        <item quantity="other">%d missed calls</item>
-    </plurals>
-    <string name="missed_latest">Latest: %1$s</string>
     <string name="call_back">Call back</string>
     <string name="message">Message</string>
     <!-- Android's default quick responses (Settings › Quick decline messages until edited). -->

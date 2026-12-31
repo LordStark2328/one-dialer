@@ -16,6 +16,10 @@ test("t9Match folds accents and reads Cyrillic", () => {
   assert.deepEqual(t9Match("Şule", "7853"), [0, 4]);
   assert.deepEqual(t9Match("Иван Петров", "4225"), [0, 4]);
   assert.deepEqual(t9Match("Иван Петров", "536"), [5, 8]);
+  assert.deepEqual(t9Match("Ігор Ґалаґан", "4256"), [0, 4]);
+  assert.deepEqual(t9Match("Ігор Ґалаґан", "2242"), [5, 9]);
+  assert.deepEqual(t9Match("Євген Їжак", "32235"), [0, 5]);
+  assert.deepEqual(t9Match("Євген Їжак", "4324"), [6, 10]);
 });
 
 test("t9Match reads Arabic, folding hamza forms and skipping harakat", () => {

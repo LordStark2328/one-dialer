@@ -24,12 +24,6 @@
     <string name="speaker_off">Haut-parleur désactivé</string>
     <string name="missed_call">Appel manqué</string>
     <string name="private_contact">Contact privé</string>
-    <plurals name="missed_calls">
-        <item quantity="one">%d appel manqué</item>
-        <item quantity="many">%d appels manqués</item>
-        <item quantity="other">%d appels manqués</item>
-    </plurals>
-    <string name="missed_latest">Dernier : %1$s</string>
     <string name="call_back">Rappeler</string>
     <string name="message">Message</string>
     <!-- Android's default quick responses (Settings › Quick decline messages until edited). -->

@@ -161,10 +161,10 @@ object CallNotifications {
         // Answer opens the call screen, as on stock Android. Unlocked, Settings › Keep answered calls
         // in the banner keeps it in vivo's island, or ColorOS's capsule when Live Alerts may show it
         // (OPPO ships it off: the answered call vanished into the shade). On realme the setting
-        // starts off (CallPrefs): only some models' Live Alerts take other apps, and Android can't tell.
-        // A vivo without the island (below Android 16, or switched off) has nowhere to keep it either.
+        // starts off (keepsAnsweredAtFirst): only some models' Live Alerts take other apps, and Android
+        // can't tell. It does on a vivo without the island too, where the call stays in its notification.
         val keep = keepsAnswered(
-            unlocked, wanted = CallPrefs.read(context)["answerInBanner"] != false, islandOn = islandPhone,
+            unlocked, wanted = CallPrefs.read(context)["answerInBanner"] != false, vivo = vivo,
             liveAlert = oplusCapsule && !screenOpening && liveAlertsAllowed(manager),
         )
         val answer = if (keep) {
@@ -394,7 +394,10 @@ object CallNotifications {
      * canPostPromotedNotifications is true on those without the switch too. So keeping answered calls
      * there is opt-in, and its capsule shows only Live Updates, so the connected call asks to be one.
      */
-    val realme: Boolean by lazy { "realme" in "${Build.MANUFACTURER} ${Build.BRAND}".lowercase() }
+    private val realme: Boolean by lazy { "realme" in "${Build.MANUFACTURER} ${Build.BRAND}".lowercase() }
+
+    /** Settings › Keep answered calls in the banner, until the user sets it. */
+    fun keepsAnsweredAtFirst(context: Context): Boolean = keepsAnsweredAtFirst(realme, vivo, islandOn(context))
 
     /**
      * OPPO, OnePlus and realme on Android 16+ share one capsule (Fluid Cloud / Live Alerts), fed by
@@ -739,11 +742,19 @@ object CallNotifications {
 
 /**
  * Whether Answer keeps the call where it rang instead of opening the call screen: only [unlocked],
- * [wanted] in Settings, and with somewhere to stay, vivo's island or a Live Alert. Anywhere else the
- * banner just vanished and the answered call was left in the shade.
+ * [wanted] in Settings, and on a [vivo] (in its island, or its notification without one) or with a
+ * Live Alert to stay in.
  */
-internal fun keepsAnswered(unlocked: Boolean, wanted: Boolean, islandOn: Boolean, liveAlert: Boolean): Boolean =
-    unlocked && wanted && (islandOn || liveAlert)
+internal fun keepsAnswered(unlocked: Boolean, wanted: Boolean, vivo: Boolean, liveAlert: Boolean): Boolean =
+    unlocked && wanted && (vivo || liveAlert)
+
+/**
+ * Whether [keepsAnswered] is wanted before the user says so. Not where the banner may just vanish and
+ * leave the call in the shade, which looks like a lost call to anyone who didn't ask for it: realme,
+ * and a vivo without its island (below Android 16, or switched off).
+ */
+internal fun keepsAnsweredAtFirst(realme: Boolean, vivo: Boolean, islandOn: Boolean): Boolean =
+    !realme && (!vivo || islandOn)
 
 /** Which call states the ongoing notification describes, best first. */
 private val ONGOING_PRIORITY = listOf(

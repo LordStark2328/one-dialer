@@ -23,11 +23,6 @@
     <string name="speaker_off">Lautsprecher aus</string>
     <string name="missed_call">Verpasster Anruf</string>
     <string name="private_contact">Privater Kontakt</string>
-    <plurals name="missed_calls">
-        <item quantity="one">%d verpasster Anruf</item>
-        <item quantity="other">%d verpasste Anrufe</item>
-    </plurals>
-    <string name="missed_latest">Zuletzt: %1$s</string>
     <string name="call_back">Zurückrufen</string>
     <string name="message">Nachricht</string>
     <string-array name="quick_replies">

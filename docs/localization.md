@@ -53,7 +53,7 @@ The app keeps its left-to-right layout in every language, Arabic too: `DesignWid
 
 As AOSP Dialer's SmartDial maps do, T9 search (`lib/features/keypad/t9.dart`) folds accented Latin letters to their base key (é → 3, ñ → 6, ş → 7, ı and İ → 4, ß → 7) and always searches Cyrillic names on the Russian phone layout (2 АБВГ, 3 ДЕЁЖЗ, 4 ИЙКЛ, 5 МНОП, 6 РСТУ, 7 ФХЦЧ, 8 ШЩЪЫ, 9 ЬЭЮЯ), whatever the app's language. In Russian, the keypad and the in-call dial pad print the Cyrillic letters after the Latin ones on one line (`keyLetters`), as Google's and Samsung's dialers do, so the keys keep their height. Ukrainian does the same with its own letters (2 АБВГҐ, 3 ДЕЄЖЗ, 4 ИІЇЙКЛ, 8 ШЩ, 9 ЬЮЯ), and ґ, є, і and ї are searched whatever the app's language.
 
-Arabic names search on the Arabic phone layout of ETSI ES 202 130 (table 65): 2 ب ت ث ة، 3 ا أ إ آ ء ؤ ئ ى، 4 س ش ص ض، 5 د ذ ر ز، 6 ج ح خ، 7 ن ه و ي، 8 ف ق ك ل م، 9 ط ظ ع غ, ignoring vowel marks and the tatweel. In Arabic the keys print those letters (Latin too with Show ABC on keypad), kept apart by zero-width non-joiners so they don't join into a word. The contacts index gives Arabic names their own letters after A–Z, with hamza and alef forms under ا.
+Arabic names search on the Arabic phone layout of ETSI ES 202 130 (table 65): 2 ب ت ث ة، 3 ا أ إ آ ء ؤ ئ ى، 4 س ش ص ض، 5 د ذ ر ز، 6 ج ح خ، 7 ن ه و ي، 8 ف ق ك ل م، 9 ط ظ ع غ, ignoring vowel marks and the tatweel. In Arabic the keys print those letters (Latin too with Show ABC on keypad), kept apart by zero-width non-joiners so they don't join into a word. The contacts index gives Russian and Ukrainian names their own letters after A–Z, in alphabetical order (`compareNames`), then Arabic names theirs, with hamza and alef forms under ا.
 
 ## Glossaries
 

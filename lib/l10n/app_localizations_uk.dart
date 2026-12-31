@@ -1237,6 +1237,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Працює, лише якщо Live Alerts на телефоні підтримують інші додатки й увімкнені для One Dialer';
 
   @override
+  String get answerInBannerNoIsland =>
+      'Виклик лишається в сповіщеннях; натисніть його, щоб відкрити екран виклику';
+
+  @override
   String get fullScreen => 'На весь екран';
 
   @override
@@ -1256,7 +1260,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get systemFlashSubtitle =>
-      'Вимкніть одне, інакше блиматимуть обидва. Шукайте в Сповіщеннях або Спеціальних можливостях';
+      'Вимкніть одне, інакше блиматимуть обидва. Шукайте в Сповіщеннях або Доступності';
 
   @override
   String get swipeUpToAnswer => 'Проведіть угору';
@@ -2548,6 +2552,18 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get keypadSimButtonsOneSim => 'Лише на телефонах із двома SIM';
+
+  @override
+  String get emptyCall => 'Кнопка виклику без номера';
+
+  @override
+  String get emptyCallSubtitle => 'Підставляє цей номер';
+
+  @override
+  String get emptyCallOutgoing => 'Останній вихідний';
+
+  @override
+  String get emptyCallLast => 'Останній виклик';
 
   @override
   String get simpleKeypad => 'Проста клавіатура';

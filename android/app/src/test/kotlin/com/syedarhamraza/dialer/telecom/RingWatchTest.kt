@@ -101,13 +101,22 @@ class RingWatchTest {
 
     @Test
     fun answerStaysInTheBannerOnlyWithSomewhereToKeepTheCall() {
-        fun keeps(unlocked: Boolean = true, wanted: Boolean = true, islandOn: Boolean = false, liveAlert: Boolean = false) =
-            keepsAnswered(unlocked, wanted, islandOn, liveAlert)
-        // A vivo on Android 15, or with its island off: the call screen opens.
+        fun keeps(unlocked: Boolean = true, wanted: Boolean = true, vivo: Boolean = false, liveAlert: Boolean = false) =
+            keepsAnswered(unlocked, wanted, vivo, liveAlert)
         assertFalse(keeps())
-        assertTrue(keeps(islandOn = true))
+        assertTrue(keeps(vivo = true)) // with or without the island
         assertTrue(keeps(liveAlert = true))
-        assertFalse(keeps(islandOn = true, wanted = false))
-        assertFalse(keeps(islandOn = true, unlocked = false))
+        assertFalse(keeps(vivo = true, wanted = false))
+        assertFalse(keeps(vivo = true, unlocked = false))
+    }
+
+    @Test
+    fun keepingAnsweredCallsIsOptInWhereTheBannerMayJustVanish() {
+        fun atFirst(realme: Boolean = false, vivo: Boolean = false, islandOn: Boolean = false) =
+            keepsAnsweredAtFirst(realme, vivo, islandOn)
+        assertTrue(atFirst()) // OPPO and OnePlus; other phones have nowhere to keep it (keepsAnswered)
+        assertTrue(atFirst(vivo = true, islandOn = true))
+        assertFalse(atFirst(vivo = true)) // Android 15 and older, or the island switched off
+        assertFalse(atFirst(realme = true))
     }
 }

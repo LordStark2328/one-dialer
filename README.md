@@ -108,7 +108,7 @@ Most phones ship a dialer you can't change, and most replacements either look da
 - Light, dark or system theme. **Glass & blur** lets you choose between Edge glow and Liquid glass.
 - **Reduce visual effects** (Full, Reduced or Off) for the app and, separately, for the call screen. It defaults to what your phone's chip handles smoothly.
 - Settings in sections, with search. **Back up & restore** your settings, with automatic backups.
-- English, Italian, Russian, Spanish, Turkish, German, Arabic and French, for One Dialer, One Recorder and the website ([add your language](TRANSLATING.md)).
+- English, Italian, Russian, Spanish, Turkish, German, Arabic, French and Ukrainian, for One Dialer, One Recorder and the website ([add your language](TRANSLATING.md)).
 
 </details>
 
@@ -184,6 +184,7 @@ Thanks to the people who translated or reviewed One Dialer in their language:
 - **Arabic:** [Abody](https://github.com/goalene24-sudo) ([#263](https://github.com/syedarhamraza/one-dialer/issues/263))
 - **French:** [C.caillat](https://github.com/cedriccaillat-jpg) ([#282](https://github.com/syedarhamraza/one-dialer/issues/282))
 - **German:** [Hyvan187](https://github.com/Hyvan187) (review)
+- **Ukrainian:** [LordStark2328](https://github.com/LordStark2328) ([#402](https://github.com/syedarhamraza/one-dialer/pull/402))
 
 Want your language here? See [TRANSLATING.md](TRANSLATING.md).
 

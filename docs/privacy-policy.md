@@ -1,6 +1,6 @@
 # One Dialer — Privacy Policy
 
-_Last updated: 22 December 2026_
+_Last updated: 27 December 2026_
 
 One Dialer is a phone app for Android made by Syed Arham Raza. This policy explains what the app accesses, what it does with it, and what leaves your phone.
 
@@ -74,7 +74,7 @@ These happen only when you tap them, and go only where you send them:
 
 Google's own [privacy policy](https://policies.google.com/privacy) applies to these services, and Google may store this data on servers outside your country. Everything is sent over an encrypted connection.
 
-**Crash and problem reports.** If the app crashes, or something in it fails without a crash (pasting a copied number, for example), it sends a report to Firebase Crashlytics so the bug can be fixed. A report contains technical details only: the app version, your phone model and Android version, where in the app's code it happened, a few of the app's settings (such as how copied numbers are pasted) and the last steps before it (such as "keypad opens"). If pasting found no number, the report says how many characters and digits the copied text had and which punctuation, never the text itself. Reports do **not** include phone numbers, contact names, call history, messages or text you copied.
+**Crash and problem reports.** If the app crashes, or something in it fails without a crash (pasting a copied number, for example), it sends a report to Firebase Crashlytics so the bug can be fixed. A report contains technical details only: the app version, your phone model and Android version, where in the app's code it happened, a few of the app's settings (such as how copied numbers are pasted) and the last steps before it (such as "keypad opens"). If pasting found no number, the report says how many characters and digits the copied text had and which punctuation, never the text itself. A report also says how long Calls took to show the latest calls when you last opened the app and whether the app was already running, never which calls. If that was slow, it alone can send a report, at most once a day. Reports do **not** include phone numbers, contact names, call history, messages or text you copied.
 
 **Usage statistics.** The app sends usage statistics to Firebase Analytics: when the app is installed (and whether that was through Google Play), opened and updated, how long it is used, and which of its screens (main app or call screen) is open. This data includes the app version, phone model, Android version, language, the country (worked out from the IP address) and a Firebase app instance ID, a random ID made for this installation. It does **not** include phone numbers, contact names, call history or messages, and it does not use your advertising ID. One Dialer shows no ads, and it removes the advertising ID and ad-attribution permissions that Firebase would otherwise add.
 

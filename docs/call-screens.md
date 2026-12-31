@@ -201,8 +201,31 @@ A banner can go before the call does, and no app is told. So `telecom/RingWatch.
 Opening One Dialer goes to the ringing call (`MainActivity.onStart`), except within 2 s of leaving the
 call screen, and the nav bar's green button shows for a ringing call too. Both open it as Full screen
 style does, so no banner stays on top (`DialerInCallService.openRinging`). Leaving the call screen while
-it rings brings the banner back. Answer keeps the call in the banner only where it has somewhere to
-stay (`keepsAnswered`: vivo's island, or a Live Alert); anywhere else it opens the call screen.
+it rings brings the banner back.
+
+Answer opens the call screen, unless Settings › Incoming calls › Keep answered calls in the banner is on
+and the call has somewhere to stay (`keepsAnswered`): vivo's island, its notification on a vivo without
+one, or a Live Alert. It starts off where the banner may just vanish and leave the call in the shade
+(`keepsAnsweredAtFirst`: realme, and a vivo below Android 16 or with its island off), which testers took
+for a lost call; others chose it, so it stays a setting there. A banner answer gives the call a full
+6 s to connect before `RingWatch` looks again, so the ringing banner doesn't come back under it.
+
+### When a call ends
+
+A call is over once its state is `STATE_DISCONNECTED` (`CallManager`'s callback), as in AOSP Dialer, not at
+`onCallRemoved`, which a slow phone may never get: Telecom unbinds 2 s after the last call, and Android drops
+it if the app hasn't handled the end by then. "Call ended" then stayed up until the next call.
+
+- Already over when it's added (the app was slow to start): an incoming one opens nothing. Android 14 and
+  older never send `onCallRemoved` for it.
+- Nobody answered (`rangOut`, whatever reason the phone gives): the call screen closes at once, leaving
+  the lock screen and the missed-call notification. The ringing card or vivo's island goes at the same time.
+- Any other call: the screen says why it ended for 2 s, or 0.6 s if you hung up.
+- Missed calls count as seen only while the phone is unlocked (`CallBridge`'s `markMissedRead`): closing
+  the call screen resumes an app left open under the lock screen for a moment, which cleared the notification.
+
+To see it on a phone, lock it and add `--ei missed_after 5` to the fake Test line's broadcast, then the same
+with `--es slow end` or `--es slow start`, which act like the phones above.
 
 ## Connected and keypad
 

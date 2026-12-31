@@ -77,7 +77,7 @@ export function Keypad({ t, script }: { t: KeypadText; script?: Record<string, s
       <div className="glass relative -mt-24 rounded-[var(--radius-pill)] p-3.5">
         <div className="grid grid-cols-3 gap-2.5">
           {KEYS.map(([d, latin]) => {
-            // Russian and Arabic keys carry their own letters too, as in the app (and AOSP's dialer).
+            // Russian, Ukrainian and Arabic keys carry their own letters too, as in the app (and AOSP's dialer).
             const letters = script?.[d] ? `${latin} ${script[d]}` : latin;
             return (
               <button key={d} type="button" onClick={() => setDigits((v) => (v + d).slice(0, 12))} className="key press" aria-label={letters ? `${d}, ${letters}` : d}>

@@ -1,17 +1,14 @@
 import '../../core/contacts/contacts_repository.dart';
-import '../../core/contacts/letter_order.dart';
 import '../recents/call_log.dart' show numberKey;
 
-/// A–Z sections by [DialerContact.sortKey] (letters in order, then Cyrillic, then the Arabic alphabet's, then "#"
-/// for keys starting with anything else).
+/// A–Z sections by [DialerContact.sortKey] (letters in order, then the Cyrillic and Arabic alphabets',
+/// then "#" for keys starting with anything else).
 List<(String, List<DialerContact>)> sectionContacts(List<DialerContact> contacts) {
   final byLetter = <String, List<DialerContact>>{};
   for (final c in contacts) {
     final key = c.sortKey;
     final first = key.isEmpty ? '#' : key[0].toUpperCase();
-    final letter = _latin.hasMatch(first) || isCyrillicLetter(first)
-        ? first
-        : (_arabicFold[first] ?? (_arabic.hasMatch(first) ? first : '#'));
+    final letter = _arabicFold[first] ?? (_letter.hasMatch(first) ? first : '#');
     (byLetter[letter] ??= []).add(c);
   }
   final letters = byLetter.keys.where((l) => l != '#').toList()
@@ -20,10 +17,10 @@ List<(String, List<DialerContact>)> sectionContacts(List<DialerContact> contacts
   return [for (final l in letters) (l, byLetter[l]!)];
 }
 
-final _latin = RegExp(r'[A-Z]');
-
-// Arabic letters, whose code points run in alphabetical order (ا ب ت ث ... ن ه و ي).
-final _arabic = RegExp('[\u0627-\u064A]');
+// Latin, Russian and Ukrainian (compareNames puts Ґ Ё Є І Ї in their places), then Arabic letters, whose
+// code points run in alphabetical order (ا ب ت ث ... ن ه و ي).
+// shortcut: Cyrillic letters only other languages use (Serbian Ђ) stay under "#", add them with the language.
+final _letter = RegExp('[A-ZА-ЯҐЁЄІЇ\u0627-\u064A]');
 
 // Hamza and alef forms sort under alef, as Android's contacts index puts them.
 const _arabicFold = {'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ء': 'ا', 'ؤ': 'و', 'ئ': 'ي', 'ى': 'ي', 'ة': 'ه'};
@@ -31,7 +28,10 @@ const _arabicFold = {'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ء': 'ا', 'ؤ': 'و',
 /// [favourites] in the saved [order] (contact ids); those not in it keep their place after.
 List<DialerContact> orderFavourites(List<DialerContact> favourites, List<String> order) {
   final byId = {for (final c in favourites) c.id: c};
-  return [for (final id in order) ?byId.remove(id), ...byId.values];
+  return [
+    for (final id in order) ?byId.remove(id),
+    ...byId.values,
+  ];
 }
 
 /// Name or any number contains [query] (digits compared without formatting).

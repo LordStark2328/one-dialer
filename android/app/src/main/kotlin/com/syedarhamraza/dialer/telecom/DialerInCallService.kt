@@ -96,6 +96,12 @@ class DialerInCallService : InCallService() {
         // Before the call is added: its notification may turn the screen on.
         pocketGuard = !getSystemService(PowerManager::class.java).isInteractive
         val id = CallManager.onCallAdded(call)
+        if (CallManager.stateOf(call) == Call.STATE_DISCONNECTED) {
+            // Over before the app heard of it (a slow start). Android 14 and older never take it back.
+            onCallRemoved(call)
+            // One to you is the missed-call notification's to tell; one you made says why it failed.
+            if (call.details.callDirection == Call.Details.DIRECTION_INCOMING) return
+        }
         if (CallManager.stateOf(call) == Call.STATE_RINGING) {
             val prefs = CallPrefs.read(this)
             // Incoming: the ringing notification puts it on screen (a banner, or over the lock screen
@@ -196,7 +202,9 @@ class DialerInCallService : InCallService() {
         }, 1500)
     }
 
+    /** From [CallManager] once a call is over; Telecom's own, if it comes, then finds it handled. */
     override fun onCallRemoved(call: Call) {
+        if (CallManager.idOf(call) == null) return
         CallOpenTrace.ringingEnded(CallManager.idOf(call))
         CallManager.onCallRemoved(call)
         if (CallManager.all().none { (_, c) -> CallManager.stateOf(c) == Call.STATE_RINGING }) {

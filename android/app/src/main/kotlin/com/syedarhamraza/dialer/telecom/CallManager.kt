@@ -22,6 +22,14 @@ internal val Call.Details.simId: String?
     get() = accountHandle?.let { "${it.componentName.flattenToString()}|${it.id}" }
 
 /**
+ * Whether a call that ended nobody answered: [last] is its state just before. By that rather than the
+ * reason, which some phones leave out. One you declined, or that failed as you answered, isn't.
+ */
+internal fun rangOut(last: Int?, cause: Int?): Boolean =
+    (last == Call.STATE_RINGING || last == Call.STATE_SIMULATED_RINGING) &&
+        cause != DisconnectCause.REJECTED && cause != DisconnectCause.LOCAL && cause != DisconnectCause.ERROR
+
+/**
  * Single source of truth for the calls Telecom has handed to [DialerInCallService].
  * Everything runs on the main thread (Telecom delivers callbacks there).
  */
@@ -29,7 +37,7 @@ object CallManager {
     private val calls = linkedMapOf<String, Call>()
     private val ids = HashMap<Call, String>()
 
-    /** Each call's last state, so a change knows where it came from (answered, hung up). */
+    /** Each call's last state before it ended, so a change knows where it came from (answered, hung up). */
     private val lastState = HashMap<Call, Int>()
     private var nextId = 0
     private val listeners = CopyOnWriteArraySet<() -> Unit>()
@@ -38,14 +46,20 @@ object CallManager {
 
     private val callback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
+            if (call !in ids) return
             videoSpeaker(call)
-            service?.onStateChanged(call, lastState.put(call, state), state)
+            val over = state == Call.STATE_DISCONNECTED
+            service?.onStateChanged(call, if (over) lastState[call] else lastState.put(call, state), state)
             // Only once nothing rings: another call ending during call waiting mustn't hide the ringing one.
             if (calls.values.none { stateOf(it) == Call.STATE_RINGING }) service?.let { CallNotifications.cancelIncoming(it) }
-            notifyChanged()
+            // Over now, as in AOSP Dialer. onCallRemoved never comes if Telecom let go of a busy app
+            // first (InCallService.onUnbind, 2 s after the last call), and the screen stayed up.
+            if (over) service?.onCallRemoved(call) ?: onCallRemoved(call) else notifyChanged()
         }
 
+        // Android still sends these for a call that's over.
         override fun onDetailsChanged(call: Call, details: Call.Details) {
+            if (call !in ids) return
             if (isVonr(details)) vonr += call
             service?.let { NetworkNames.remember(it, details) }
             // Back to voice: the camera and video surfaces go (the call screen asks again if video returns).
@@ -56,6 +70,7 @@ object CallManager {
         override fun onChildrenChanged(call: Call, children: List<Call>) = notifyChanged()
 
         override fun onVideoCallChanged(call: Call, videoCall: android.telecom.InCallService.VideoCall?) {
+            if (call !in ids) return
             VideoCalls.track(call)
             notifyChanged()
         }
@@ -118,8 +133,8 @@ object CallManager {
     val isShowingCalls: Boolean get() = calls.isNotEmpty() || ended != null
 
     /**
-     * Ended calls Telecom never removed (vivo, after a missed call): they'd stand in for the next
-     * call, its "Call ended" naming the missed caller and keeping the call screen up. Dropped
+     * Ended calls still listed, should one end without its callback above: they'd stand in for the
+     * next call, its "Call ended" naming the earlier caller and keeping the call screen up. Dropped
      * whenever another call comes or goes; a late onCallRemoved for one finds nothing to do.
      */
     private fun dropEnded(trigger: Call, added: Boolean) {
@@ -174,7 +189,8 @@ object CallManager {
         val id = "call-${nextId++}"
         calls[id] = call
         ids[call] = id
-        lastState[call] = stateOf(call)
+        val unheard = stateOf(call) == Call.STATE_DISCONNECTED && call.details.callDirection == Call.Details.DIRECTION_INCOMING
+        lastState[call] = if (unheard) Call.STATE_RINGING else stateOf(call)
         call.registerCallback(callback)
         service?.let { NetworkNames.remember(it, call.details) }
         VideoCalls.track(call)
@@ -188,11 +204,12 @@ object CallManager {
         speakerForVideo.remove(call)
         if (vonr.remove(call) || isVonr(call.details)) service?.let { CallLogSource.rememberVonr(it, call.details.creationTimeMillis) }
         service?.let { NetworkNames.remember(it, call.details) }
-        lastState.remove(call)
+        val rangOut = rangOut(lastState.remove(call), call.details.disconnectCause?.code)
         val digits = typed.remove(call)?.toString()
         val id = ids.remove(call)?.also { calls.remove(it) }
         dropEnded(call, added = false)
-        if (id != null && calls.isEmpty()) {
+        // Nobody answered: the missed-call notification says so, not a screen over the lock screen.
+        if (id != null && calls.isEmpty() && !rangOut) {
             ended = serialize(id, call) + ("state" to "disconnected")
             endedDigits = digits?.let { typed ->
                 val context = service?.applicationContext

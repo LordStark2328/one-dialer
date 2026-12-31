@@ -23,12 +23,6 @@
     <string name="speaker_off">Altavoz desactivado</string>
     <string name="missed_call">Llamada perdida</string>
     <string name="private_contact">Contacto privado</string>
-    <plurals name="missed_calls">
-        <item quantity="one">%d llamada perdida</item>
-        <item quantity="many">%d llamadas perdidas</item>
-        <item quantity="other">%d llamadas perdidas</item>
-    </plurals>
-    <string name="missed_latest">Última: %1$s</string>
     <string name="call_back">Devolver llamada</string>
     <string name="message">Mensaje</string>
     <string-array name="quick_replies">

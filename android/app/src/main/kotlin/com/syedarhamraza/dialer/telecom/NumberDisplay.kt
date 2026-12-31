@@ -117,6 +117,11 @@ data class NumberDisplay(val formatted: String?, val location: String?) {
         /** Null until the first [refresh]. */
         @Volatile private var sims: Sims? = null
 
+        /** [refresh], only when nothing has looked the SIMs up yet. */
+        fun refreshOnce(context: Context) {
+            if (sims == null) refresh(context)
+        }
+
         /**
          * Looks the SIMs up again: before each read of the call log, the contacts or a list of
          * numbers, so a swapped SIM or a border crossed shows without a restart. Not on the main

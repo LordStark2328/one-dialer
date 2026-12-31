@@ -1228,6 +1228,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يعمل فقط إذا كانت ميزة Live Alerts في هاتفك تسمح بالتطبيقات الأخرى ومفعّلة لـ One Dialer';
 
   @override
+  String get answerInBannerNoIsland =>
+      'تبقى المكالمة في الإشعارات؛ اضغط عليها لفتح شاشة المكالمة';
+
+  @override
   String get fullScreen => 'ملء الشاشة';
 
   @override
@@ -2513,6 +2517,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get keypadSimButtonsOneSim => 'على الهواتف ذات الشريحتين فقط';
+
+  @override
+  String get emptyCall => 'زر الاتصال بدون رقم';
+
+  @override
+  String get emptyCallSubtitle => 'يُدخل هذا الرقم';
+
+  @override
+  String get emptyCallOutgoing => 'آخر مكالمة صادرة';
+
+  @override
+  String get emptyCallLast => 'آخر مكالمة';
 
   @override
   String get simpleKeypad => 'لوحة أرقام بسيطة';

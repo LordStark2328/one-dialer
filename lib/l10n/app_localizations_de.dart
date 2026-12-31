@@ -1219,6 +1219,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Funktioniert nur, wenn die Live Alerts deines Telefons andere Apps zulassen und für One Dialer aktiv sind';
 
   @override
+  String get answerInBannerNoIsland =>
+      'Der Anruf bleibt in deinen Benachrichtigungen; tippe darauf, um den Anrufbildschirm zu öffnen';
+
+  @override
   String get fullScreen => 'Vollbild';
 
   @override
@@ -2525,6 +2529,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get keypadSimButtonsOneSim => 'Nur auf Telefonen mit zwei SIMs';
+
+  @override
+  String get emptyCall => 'Anruftaste ohne Nummer';
+
+  @override
+  String get emptyCallSubtitle => 'Setzt diese Nummer ein';
+
+  @override
+  String get emptyCallOutgoing => 'Letzter ausgehender';
+
+  @override
+  String get emptyCallLast => 'Letzter Anruf';
 
   @override
   String get simpleKeypad => 'Einfache Wähltastatur';

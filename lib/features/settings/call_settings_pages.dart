@@ -154,9 +154,12 @@ class _IncomingCallRemindersScreenState extends State<IncomingCallRemindersScree
   static const _ownFlash = ['vivo', 'iqoo', 'oppo', 'oneplus', 'realme', 'samsung', 'xiaomi', 'honor', 'huawei'];
   bool _systemFlash = false;
 
-  /// vivo's island and ColorOS's Live Alerts can hold an answered call, both from Android 16, as
-  /// CallNotifications' `vivoIsland` / `oplusCapsule` decide.
+  /// A vivo keeps an answered call in its island or its notification, ColorOS's Live Alerts (from
+  /// Android 16) in the capsule, as CallNotifications' `vivo` / `oplusCapsule` decide.
   bool _keepsAnswered = false;
+
+  /// A vivo below Android 16 has no island: the row says the call stays in the notifications (opt-in, off by default).
+  bool _noIsland = false;
 
   /// Only some realme models' Live Alerts take other apps, so there the row says so (opt-in, off by default).
   bool _realme = false;
@@ -170,7 +173,9 @@ class _IncomingCallRemindersScreenState extends State<IncomingCallRemindersScree
       if (mounted) {
         setState(() {
           _systemFlash = _ownFlash.any(brand.contains);
-          _keepsAnswered = ['vivo', 'oppo', 'oneplus', 'realme'].contains(maker) && info.version.sdkInt >= 36;
+          final android16 = info.version.sdkInt >= 36;
+          _keepsAnswered = maker == 'vivo' || (['oppo', 'oneplus', 'realme'].contains(maker) && android16);
+          _noIsland = maker == 'vivo' && !android16;
           _realme = brand.contains('realme');
         });
       }
@@ -244,7 +249,11 @@ class _IncomingCallRemindersScreenState extends State<IncomingCallRemindersScree
             items: [
               OneUIGroupItem(
                 title: context.l10n.answerInBanner,
-                subtitle: _realme ? context.l10n.answerInBannerRealme : context.l10n.answerInBannerSubtitle,
+                subtitle: _realme
+                    ? context.l10n.answerInBannerRealme
+                    : _noIsland
+                    ? context.l10n.answerInBannerNoIsland
+                    : context.l10n.answerInBannerSubtitle,
                 onTap: () => _settings.set(_settings.answerInBanner, 'answerInBanner', !_settings.answerInBanner.value),
                 trailing: ValueListenableBuilder(
                   valueListenable: _settings.answerInBanner,

@@ -101,25 +101,31 @@ object BlockRules {
         return if (number.trimStart().startsWith("+")) "+$digits" else digits
     }
 
-    /** [prefixForm], and for a [home] number its other form too: "+421900…" and "0900…". */
-    fun prefixForms(number: String, home: NumberKey.Home?): List<String> {
+    /**
+     * [prefixForm], and for a [home] number its other forms too: "+92300…" is also "0300…" and
+     * "300…", since many countries' numbers are often written without the trunk 0.
+     */
+    fun prefixForms(number: String, home: NumberKey.Home?): Set<String> {
         val form = prefixForm(number)
-        if (home == null) return listOf(form)
+        if (home == null) return setOf(form)
         val international = "+${home.code}"
-        return when {
-            form.startsWith(international) -> listOf(form, home.trunk + form.removePrefix(international))
-            // Short codes ("112") are only ever dialled as they are.
-            home.trunk.isNotEmpty() && form.length > 6 && form.startsWith(home.trunk) ->
-                listOf(form, international + form.removePrefix(home.trunk))
-            else -> listOf(form)
+        val plus = if (form.startsWith("00")) "+${form.drop(2)}" else form
+        val national = when {
+            // "+92 0300…": a trunk 0 written after the code, as in [NumberKey.of].
+            plus.startsWith(international) -> plus.removePrefix(international)
+                .let { if (home.trunk.startsWith("0")) it.removePrefix(home.trunk) else it }
+            // Another country's number, or a short code ("112"), which is only ever dialled as it is.
+            plus.startsWith("+") || form.length <= 6 -> return setOf(form)
+            else -> form.removePrefix(home.trunk)
         }
+        return setOf(form, international + national, home.trunk + national, national)
     }
 
     /**
      * Hidden numbers follow the hidden and non-contacts rules; otherwise an allowed number
      * always rings, then prefixes block, then the non-contacts rule. [isContact] is only
      * evaluated when the non-contacts rule decides (it's a contacts query). A prefix matches a
-     * [home] number however the network sends it: "0900" blocks "+421 900…" on a Slovak SIM.
+     * [home] number however the carrier sends it: "0300" blocks "+92 300…" on a Pakistani SIM.
      */
     fun shouldBlock(
         hiddenNumber: Boolean,
@@ -131,10 +137,8 @@ object BlockRules {
         if (hiddenNumber) return settings.blockHidden || settings.blockNonContacts
         val key = numberKey(number)
         if (key.isNotEmpty() && settings.allowed.any { numberKey(it) == key }) return false
-        if (settings.prefixes.isNotEmpty()) {
-            val forms = prefixForms(number, home)
-            if (settings.prefixes.any { p -> p.isNotEmpty() && forms.any { it.startsWith(prefixForm(p)) } }) return true
-        }
+        val prefixes = settings.prefixes.filter { it.isNotEmpty() }.map(::prefixForm)
+        if (prefixes.isNotEmpty() && prefixForms(number, home).any { form -> prefixes.any(form::startsWith) }) return true
         return settings.blockNonContacts && !isContact()
     }
 }

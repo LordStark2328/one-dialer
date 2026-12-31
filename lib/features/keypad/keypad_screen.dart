@@ -544,8 +544,10 @@ class _KeypadScreenState extends State<KeypadScreen> with WidgetsBindingObserver
     if (_calling) return;
     final number = widget.input.value;
     if (number.isEmpty) {
-      // Like Samsung: an empty call button fills in the last dialled number.
-      widget.input.value = CallLogRepository.instance.lastDialled ?? '';
+      // Like Samsung: an empty call button fills in the last number. Asked again first, so a call that
+      // just ended counts.
+      await CallLogRepository.instance.refresh().timeout(const Duration(milliseconds: 300), onTimeout: () {});
+      if (mounted && widget.input.value.isEmpty) widget.input.value = CallLogRepository.instance.redialNumber ?? '';
       return;
     }
     if (specialCode(number) case final code?) {

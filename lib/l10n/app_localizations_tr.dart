@@ -1209,6 +1209,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yalnızca telefonunuzun Live Alerts özelliği diğer uygulamalara izin veriyorsa ve One Dialer için açıksa çalışır';
 
   @override
+  String get answerInBannerNoIsland =>
+      'Arama bildirimlerinizde kalır; arama ekranını açmak için dokunun';
+
+  @override
   String get fullScreen => 'Tam ekran';
 
   @override
@@ -2501,6 +2505,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get keypadSimButtonsOneSim => 'Yalnızca iki SIM\'li telefonlarda';
+
+  @override
+  String get emptyCall => 'Numarasız Ara düğmesi';
+
+  @override
+  String get emptyCallSubtitle => 'Bu numarayı doldurur';
+
+  @override
+  String get emptyCallOutgoing => 'Son giden arama';
+
+  @override
+  String get emptyCallLast => 'Son arama';
 
   @override
   String get simpleKeypad => 'Sade tuş takımı';

@@ -23,13 +23,6 @@
     <string name="speaker_off">Вимк. динамік</string>
     <string name="missed_call">Пропущений виклик</string>
     <string name="private_contact">Приватний контакт</string>
-    <plurals name="missed_calls">
-        <item quantity="one">%d пропущений виклик</item>
-        <item quantity="few">%d пропущені виклики</item>
-        <item quantity="many">%d пропущених викликів</item>
-        <item quantity="other">%d пропущеного виклику</item>
-    </plurals>
-    <string name="missed_latest">Останній: %1$s</string>
     <string name="call_back">Передзвонити</string>
     <string name="message">Повідомлення</string>
     <string-array name="quick_replies">

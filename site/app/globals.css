@@ -333,7 +333,8 @@ body {
   .glow-list::before {
     content: "";
     position: absolute;
-    inset: 0 -24px;
+    /* Never past the page's side margin (4.4vw, 16px at least), or phones scroll sideways. */
+    inset: 0 max(-24px, -4.4vw);
     background: radial-gradient(340px circle at var(--gx, 50%) var(--gy, -200px), rgb(255 255 255 / 0.07), transparent 70%);
     opacity: 0;
     transition: opacity 0.5s;

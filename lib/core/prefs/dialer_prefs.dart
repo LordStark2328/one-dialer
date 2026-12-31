@@ -259,6 +259,10 @@ class DialerPrefs {
   /// Simple dial pad); the Call button keeps its own.
   final simpleKeypad = ValueNotifier(false);
 
+  /// Settings › Keypad › Empty Call button: which call's number it fills in, one of [emptyCalls].
+  final emptyCall = ValueNotifier('outgoing');
+  static const emptyCalls = ['outgoing', 'last'];
+
   /// Settings › Keypad › Copied numbers: what the empty keypad does with one of [keypadPastes].
   /// Null until loaded, so a keypad shown before that doesn't paste by itself for someone who chose not to.
   final keypadPaste = ValueNotifier<String?>(null);
@@ -318,7 +322,7 @@ class DialerPrefs {
         'contacts_only_numbers', 'contacts_sort', 'contacts_name_order', 'contacts_hidden_accounts',
         'contacts_save_account', 'contacts_favourite_order', 'recent_tap', 'tap_sim', 'swipe_sim', 'row_call_button',
         'swipe_to_call', 'page_slide', 'group_by_contact', 'hide_app_calls', 'swipe_style', 'call_button_style',
-        'sim_call', 'sim_choice', 'keypad_sim_buttons', 'simple_keypad',
+        'sim_call', 'sim_choice', 'keypad_sim_buttons', 'simple_keypad', 'empty_call',
       },
     );
     T? read<T>(String key) => switch (saved[key]) {
@@ -364,6 +368,7 @@ class DialerPrefs {
     }
     keypadSimButtons.value = read<bool>('keypad_sim_buttons') ?? keypadSimButtons.value;
     simpleKeypad.value = read<bool>('simple_keypad') ?? false;
+    if (read<String>('empty_call') case final v? when emptyCalls.contains(v)) emptyCall.value = v;
     // "Choose SIM and call" was a Tap option before each way of calling had its SIM row.
     if (tap == 'sim') {
       await setRecentTap('call');
@@ -756,6 +761,20 @@ class DialerPrefs {
   Future<void> setSimpleKeypad(bool value) async {
     simpleKeypad.value = value;
     await _prefs.setBool('simple_keypad', value);
+  }
+
+  /// Whether it's been a day since this last answered true for [key].
+  Future<bool> onceADay(String key) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final last = await _prefs.getInt(key) ?? 0;
+    if (now >= last && now - last < Duration.millisecondsPerDay) return false;
+    await _prefs.setInt(key, now);
+    return true;
+  }
+
+  Future<void> setEmptyCall(String value) async {
+    emptyCall.value = value;
+    await _prefs.setString('empty_call', value);
   }
 
   Future<void> setKeypadPaste(String value) async {
