@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'one_ui_effects.dart';
 import '../widgets/squircle.dart';
 import 'one_ui_scroll.dart';
+import 'smooth_ripple.dart';
 
 export 'one_ui_effects.dart';
 export '../widgets/squircle.dart';
@@ -147,6 +148,7 @@ class OneUITheme {
         centerTitle: false,
       ),
       dividerTheme: DividerThemeData(color: p.divider, thickness: 0.8),
+      splashFactory: SmoothRipple.splashFactory,
       // Slide, like One UI. Android's default zoom transition fades whole pages, which
       // costs a full-screen save layer every frame of every push and pop.
       pageTransitionsTheme: const PageTransitionsTheme(
