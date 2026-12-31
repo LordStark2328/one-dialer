@@ -282,6 +282,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get callLogs => 'Registro chiamate';
 
   @override
+  String get rowHistory => 'Cronologia';
+
+  @override
   String get deleteCallHistory => 'Elimina cronologia chiamate';
 
   @override
@@ -1503,6 +1506,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get openDetails => 'Apri dettagli';
 
   @override
+  String get menuUnderRow => 'Menu sotto la riga';
+
+  @override
   String get writeInKeypad => 'Scrivi nel tastierino';
 
   @override
@@ -2595,6 +2601,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get callButtonLit => 'Cerchio verde';
+
+  @override
+  String get callButtonOutline => 'Contorno grigio';
 
   @override
   String get tapAlreadyCalls => 'Toccare una chiamata chiama già';

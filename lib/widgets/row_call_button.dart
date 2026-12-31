@@ -7,7 +7,7 @@ import 'call_glyph.dart';
 import 'press_glow.dart';
 
 /// Settings › Call button on rows: the call button at the end of a Calls row, in Settings › Call
-/// button style ([DialerPrefs.callButtonStyle], beta: `tint`, `glyph`, `lit`). [size] square.
+/// button style ([DialerPrefs.callButtonStyle], beta: `tint`, `glyph`, `lit`, `outline`). [size] square.
 class RowCallButton extends StatelessWidget {
   const RowCallButton({super.key, required this.onPressed});
 
@@ -22,11 +22,14 @@ class RowCallButton extends StatelessWidget {
     valueListenable: DialerPrefs.instance.callButtonStyle,
     builder: (context, style, _) {
       final l10n = context.l10n;
-      if (style == 'glyph') {
+      if (style == 'glyph' || style == 'outline') {
         return IconButton(
           tooltip: l10n.call,
           onPressed: onPressed,
-          icon: CallGlyph(Icons.call_rounded, size: 24, color: context.palette.green),
+          // Outlined: grey like the text beside it.
+          icon: style == 'outline'
+              ? CallGlyph(Icons.call_outlined, size: 28, color: context.palette.textSecondary)
+              : CallGlyph(Icons.call_rounded, size: 24, color: context.palette.green),
         );
       }
       final lit = style == 'lit';

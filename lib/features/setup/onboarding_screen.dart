@@ -300,7 +300,12 @@ class _CallingCardState extends State<_CallingCard> {
             subtitle: l10n.tapRecentCallSubtitle,
             anchor: _tapKey,
             value: prefs.recentTap,
-            labels: {'details': l10n.openDetails, 'dial': l10n.writeInKeypad, 'call': l10n.call},
+            labels: {
+              'details': l10n.openDetails,
+              'menu': l10n.menuUnderRow,
+              'dial': l10n.writeInKeypad,
+              'call': l10n.call,
+            },
             onPick: prefs.setRecentTap,
           ),
           switchRow(l10n.swipeToCall, prefs.swipeToCall, prefs.setSwipeToCall, subtitle: l10n.swipeToCallSubtitle),

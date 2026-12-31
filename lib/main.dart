@@ -39,7 +39,7 @@ Future<void> main() async {
   await (
     DialerPrefs.instance.loadAppearance(),
     DialerPrefs.instance.loadLanguage(),
-    DialerPrefs.instance.loadChoices(),
+    DialerPrefs.instance.loadChoices().then((_) => DialerPrefs.instance.applyCallRowDefaults()),
     DialerPrefs.instance.noteIndex(), // rows' notes
     _followSystemFont(),
     AppLock.instance.load(), // and the lock: a locked app mustn't flash its content

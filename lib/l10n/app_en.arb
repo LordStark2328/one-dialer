@@ -194,6 +194,7 @@
     }
   },
   "callLogs": "Call logs",
+  "rowHistory": "History",
   "deleteCallHistory": "Delete call history",
   "deleteCallsTitle": "{count, plural, =1{Delete call?} other{Delete {count} calls?}}",
   "@deleteCallsTitle": {
@@ -747,6 +748,7 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "openDetails": "Open details",
+  "menuUnderRow": "Menu under the row",
   "writeInKeypad": "Write in keypad",
   "tapRecentCall": "Tap a recent call",
   "chooseSimForCalls": "Which SIM to call with",
@@ -1181,6 +1183,7 @@
   "callButtonTint": "Soft tint",
   "callButtonGlyph": "Glyph only",
   "callButtonLit": "Green circle",
+  "callButtonOutline": "Grey outline",
   "tapAlreadyCalls": "Tapping a call already calls",
   "simCards": "SIM cards",
   "groupByContact": "Group by contact",

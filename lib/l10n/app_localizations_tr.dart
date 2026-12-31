@@ -282,6 +282,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get callLogs => 'Arama kayıtları';
 
   @override
+  String get rowHistory => 'Geçmiş';
+
+  @override
   String get deleteCallHistory => 'Arama geçmişini sil';
 
   @override
@@ -1488,6 +1491,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get openDetails => 'Ayrıntıları aç';
 
   @override
+  String get menuUnderRow => 'Satırın altında menü';
+
+  @override
   String get writeInKeypad => 'Tuş takımına yaz';
 
   @override
@@ -2575,6 +2581,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get callButtonLit => 'Yeşil daire';
+
+  @override
+  String get callButtonOutline => 'Gri kontur';
 
   @override
   String get tapAlreadyCalls => 'Aramaya dokunmak zaten arar';

@@ -282,6 +282,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get callLogs => 'Registros de llamadas';
 
   @override
+  String get rowHistory => 'Historial';
+
+  @override
   String get deleteCallHistory => 'Eliminar historial de llamadas';
 
   @override
@@ -1503,6 +1506,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get openDetails => 'Abrir detalles';
 
   @override
+  String get menuUnderRow => 'Menú bajo la fila';
+
+  @override
   String get writeInKeypad => 'Escribir en el teclado';
 
   @override
@@ -2599,6 +2605,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get callButtonLit => 'Círculo verde';
+
+  @override
+  String get callButtonOutline => 'Contorno gris';
 
   @override
   String get tapAlreadyCalls => 'Tocar una llamada ya llama';

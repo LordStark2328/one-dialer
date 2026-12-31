@@ -282,6 +282,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get callLogs => 'Call logs';
 
   @override
+  String get rowHistory => 'History';
+
+  @override
   String get deleteCallHistory => 'Delete call history';
 
   @override
@@ -1486,6 +1489,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openDetails => 'Open details';
 
   @override
+  String get menuUnderRow => 'Menu under the row';
+
+  @override
   String get writeInKeypad => 'Write in keypad';
 
   @override
@@ -2564,6 +2570,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get callButtonLit => 'Green circle';
+
+  @override
+  String get callButtonOutline => 'Grey outline';
 
   @override
   String get tapAlreadyCalls => 'Tapping a call already calls';

@@ -281,6 +281,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get callLogs => 'سجل المكالمات';
 
   @override
+  String get rowHistory => 'السجل';
+
+  @override
   String get deleteCallHistory => 'حذف سجل المكالمات';
 
   @override
@@ -1504,6 +1507,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openDetails => 'فتح التفاصيل';
 
   @override
+  String get menuUnderRow => 'قائمة أسفل الصف';
+
+  @override
   String get writeInKeypad => 'الكتابة في لوحة الأرقام';
 
   @override
@@ -2586,6 +2592,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get callButtonLit => 'دائرة خضراء';
+
+  @override
+  String get callButtonOutline => 'إطار رمادي';
 
   @override
   String get tapAlreadyCalls => 'الضغط على مكالمة يتصل بها بالفعل';
