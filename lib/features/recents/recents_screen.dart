@@ -107,6 +107,11 @@ class _RecentsScreenState extends State<RecentsScreen> {
     if (position.isScrollingNotifier.value) return;
     final before = [for (final (_, groups) in _days) ...groups];
     final after = [for (final (_, groups) in _groupedDays) ...groups];
+    // Rows are all one height, but for the one whose menu is open.
+    var height = double.infinity;
+    for (RenderBox? row = list.firstChild; row != null; row = list.childAfter(row)) {
+      if ((row.parentData! as SliverMultiBoxAdaptorParentData).index! > 0) height = math.min(height, row.size.height);
+    }
     for (RenderBox? row = list.firstChild; row != null; row = list.childAfter(row)) {
       final at = row.parentData! as SliverMultiBoxAdaptorParentData;
       if (at.layoutOffset! + row.size.height <= list.constraints.scrollOffset) continue; // above the screen
@@ -115,7 +120,7 @@ class _RecentsScreenState extends State<RecentsScreen> {
       // A caller who called again moved to the top: the next row says how far the rest went.
       final now = after.indexWhere((g) => g.latest.id == before[i].latest.id);
       if (now < 0) continue;
-      if (now != i) position.correctBy((now - i) * row.size.height);
+      if (now != i) position.correctBy((now - i) * height);
       return;
     }
   }
@@ -605,6 +610,8 @@ class _RecentsScreenState extends State<RecentsScreen> {
           ValueListenableBuilder(
             valueListenable: _openMenu,
             builder: (context, open, _) => _RowMenuSlot(
+              // Its row's own, so the menu moves down with the row, as it is, when a call comes in above.
+              key: ValueKey(menuId),
               open: open == menuId,
               child: _RowMenu(call: call),
             ),
@@ -616,7 +623,7 @@ class _RecentsScreenState extends State<RecentsScreen> {
 
 /// A row's menu growing open under it and closing again; built only while it shows.
 class _RowMenuSlot extends StatelessWidget {
-  const _RowMenuSlot({required this.open, required this.child});
+  const _RowMenuSlot({super.key, required this.open, required this.child});
 
   final bool open;
   final Widget child;
