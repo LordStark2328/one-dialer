@@ -20,6 +20,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 
+import 'real_font.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('com.syedarhamraza.dialer/telecom');
@@ -191,6 +193,50 @@ void main() {
     expect(find.byTooltip('WhatsApp'), findsNothing);
     expect(nativeCalls.where((c) => c.method == 'getChatAppsForNumber'), isEmpty);
   });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('four chat apps fit beside a whole label on a narrow phone in $locale', (tester) async {
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(loadRealFont);
+      chatApps = [
+        for (final (label, pkg) in const [
+          ('WhatsApp', 'com.whatsapp'),
+          ('Telegram', 'org.telegram.messenger'),
+          ('Viber', 'com.viber.voip'),
+          ('Signal', 'org.thoughtcrime.securesms'),
+        ])
+          {'label': label, 'pkg': pkg, 'icon': null},
+      ];
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: OneUITheme.darkTheme,
+          home: Scaffold(
+            body: KeypadScreen(open: ValueNotifier(true), input: ValueNotifier('03001234567')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final label = find.text(lookupAppLocalizations(locale).sendMessage);
+      expect(tester.renderObject<RenderParagraph>(label).didExceedMaxLines, isFalse);
+      final row = tester.getRect(label);
+      for (final app in chatApps) {
+        final button = tester.getRect(find.byTooltip(app['label']! as String));
+        expect(button.width, 40);
+        expect(button.overlaps(row), isFalse);
+      }
+      // Drawn small, but still read.
+      expect(row.height, greaterThan(9));
+      await tester.tap(find.byTooltip('Viber'));
+      await tester.pumpAndSettle();
+      expect(nativeCalls.singleWhere((c) => c.method == 'openChatByNumber').arguments['pkg'], 'com.viber.voip');
+    });
+  }
 
   testWidgets('Back and the dialpad pill hide the keys; reopening keeps the number', (tester) async {
     final input = ValueNotifier('0333');

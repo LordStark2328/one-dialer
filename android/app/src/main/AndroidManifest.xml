@@ -187,6 +187,11 @@
         <package android:name="com.whatsapp" />
         <package android:name="com.whatsapp.w4b" />
         <package android:name="org.telegram.messenger" />
+        <package android:name="org.telegram.messenger.web" />
+        <package android:name="org.telegram.messenger.beta" />
+        <package android:name="org.thunderdog.challegram" />
+        <package android:name="com.viber.voip" />
+        <package android:name="org.thoughtcrime.securesms" />
         <!-- SMS apps, so Send message can find the default one's home screen (CallBridge "sendSms") -->
         <intent>
             <action android:name="android.intent.action.SENDTO" />

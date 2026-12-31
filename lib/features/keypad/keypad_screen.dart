@@ -796,7 +796,11 @@ class _Results extends StatelessWidget {
               ? null
               : Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: [for (final app in chatApps) _ChatAppButton(number: number, app: app)],
+                  children: [
+                    // Closer together from three on, which leaves the label its room.
+                    for (final app in chatApps)
+                      _ChatAppButton(number: number, app: app, width: chatApps.length > 2 ? 40 : 48),
+                  ],
                 ),
         ),
       // The unsaved number's own calls follow under a heading, so they read as a separate list.
@@ -870,12 +874,20 @@ class _SaveRow extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: switch (Text(
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, letterSpacing: -0.2),
-                    ),
+                    )) {
+                      // Beside the chat apps a long label shrinks rather than lose its end.
+                      final text when trailing != null => FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: text,
+                      ),
+                      final text => text,
+                    },
                   ),
                   trailing ?? Icon(Icons.chevron_right_rounded, color: context.palette.textSecondary),
                 ],
@@ -892,9 +904,10 @@ class _SaveRow extends StatelessWidget {
 /// matched part in blue.
 /// A chat app (WhatsApp, Telegram...) as a round button that opens its chat with [number].
 class _ChatAppButton extends StatelessWidget {
-  const _ChatAppButton({required this.number, required this.app});
+  const _ChatAppButton({required this.number, required this.app, required this.width});
 
   final String number;
+  final double width;
   final Map<Object?, Object?> app;
 
   @override
@@ -902,6 +915,9 @@ class _ChatAppButton extends StatelessWidget {
     final icon = app['icon'];
     return IconButton(
       tooltip: app['label']! as String,
+      padding: EdgeInsets.zero,
+      constraints: BoxConstraints.tightFor(width: width, height: 48),
+      style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       onPressed: () async {
         final opened = await TelecomBridge.instance
             .openChatByNumber(number, app['pkg']! as String)

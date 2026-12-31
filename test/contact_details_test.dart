@@ -123,6 +123,41 @@ void main() {
     expect(opened.where((c) => c.method == 'openContactData').single.arguments['dataId'], 2);
   });
 
+  testWidgets('Viber and Telegram sit beside WhatsApp and open by the contact', (tester) async {
+    final opened = <MethodCall>[];
+    const viber = 'vnd.android.cursor.item/vnd.com.viber.voip.viber_number_message';
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('com.syedarhamraza.dialer/telecom'),
+      (call) async {
+        opened.add(call);
+        return switch (call.method) {
+          'getMessagingApps' => [
+            {'label': 'WhatsApp', 'dataId': 1, 'mimeType': 'vnd.android.cursor.item/vnd.com.whatsapp.profile'},
+            {
+              'label': 'Telegram',
+              'dataId': null,
+              'mimeType': 'vnd.android.cursor.item/vnd.org.telegram.messenger.android.profile',
+            },
+            {'label': 'Viber', 'dataId': 3, 'mimeType': viber},
+          ],
+          'getSims' => [],
+          'openContactData' => true,
+          _ => null,
+        };
+      },
+    );
+    tester.view.physicalSize = const Size(1260, 3600); // tall enough for the apps card
+    addTearDown(tester.view.reset);
+    await pump(tester);
+    for (final app in ['WhatsApp', 'Telegram', 'Viber']) {
+      expect(find.text(app), findsOneWidget);
+    }
+    await tester.tap(find.text('Viber'));
+    await tester.pump();
+    final args = opened.where((c) => c.method == 'openContactData').single.arguments as Map;
+    expect((args['contactId'], args['dataId'], args['mimeType']), ('7', 3, viber));
+  });
+
   testWidgets('a WhatsApp chat without a contact row still opens, by the contact', (tester) async {
     final opened = <MethodCall>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
